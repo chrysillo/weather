@@ -1,60 +1,84 @@
 // @ts-check
-import { LOCATION_OPTIONS, RESIZE_DEBOUNCE_MS } from "./config/constants.js";
+import { LOCATION_OPTIONS } from "./config/constants.js";
 import { fetchForecast } from "./api/openMeteo.js";
-import { CityStore, placeLabel } from "./state/cities.js";
+import { CityStore } from "./state/cities.js";
 import { getCached, putCached } from "./state/forecastCache.js";
 import { isLight, setLight } from "./state/theme.js";
-import { byId, debounce } from "./ui/dom.js";
+import { summarise } from "./data/summary.js";
+import { byId } from "./ui/dom.js";
 import { timeStamp } from "./ui/format.js";
-import { tagCards } from "./ui/components/card.js";
 import { Header } from "./views/header.js";
 import { SettingsPanel } from "./views/settings.js";
-import { todayCard } from "./views/today.js";
-import { eventsCard } from "./views/events.js";
-import { morningToNightCard } from "./views/morningToNight.js";
-import { dayByDayCard } from "./views/dayByDay.js";
-import { byModelCard } from "./views/byModel.js";
-import { chartCards } from "./views/charts.js";
-import { disagreementSummaryCard } from "./views/disagreement.js";
+import { forecastView } from "./views/forecast.js";
+import { trendsView } from "./views/trends.js";
+import { modelsView } from "./views/models.js";
 /** @typedef {import("./types.js").Place} Place */
 /** @typedef {import("./types.js").Forecast} Forecast */
+/** @typedef {import("./types.js").DaySummary} DaySummary */
+/** @typedef {"forecast"|"trends"|"models"} Tab */
 
 const main = byId("content");
+const tabs = byId("tabs");
 const cities = new CityStore();
-/** @type {Forecast|null} */ let forecast = null;
+/** @type {DaySummary[]|null} */ let days = null;
 /** @type {Place|null} */ let current = null;
+/** Shared across tabs: which screen, which day, and the Trends display mode. */
+const ui = { tab: /** @type {Tab} */ ("forecast"), day: 0, trends: /** @type {"range"|"models"} */ ("range") };
 
 const header = new Header(cities, { onPick: show, onLocate: locate, onSettings: () => settings.open() });
 const settings = new SettingsPanel(cities, { onCitiesChanged: () => header.render(), onThemeChanged: render });
 
-/** Rebuild every card from the current forecast. */
+/** Draw the current tab from the current forecast. */
 function render() {
-  main.replaceChildren();
-  if (!forecast) return;
-  const f = forecast, charts = chartCards(f), events = eventsCard(f);
-  main.append(todayCard(f), ...(events ? [events] : []), morningToNightCard(f), dayByDayCard(f), byModelCard(f), ...charts.map((c) => c.el), disagreementSummaryCard(f));
-  charts.forEach((c) => c.draw());
-  tagCards();
+  tabs.querySelectorAll("button").forEach((b) => {
+    const on = b.dataset.tab === ui.tab;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-current", on ? "page" : "false");
+  });
+  if (!days) { main.replaceChildren(); return; }
+  ui.day = Math.min(ui.day, days.length - 1);
+  main.innerHTML = ui.tab === "forecast" ? forecastView(days, ui.day) : ui.tab === "trends" ? trendsView(days, ui.day, ui.trends) : modelsView(days, ui.day);
 }
+
+/** @param {Tab} tab */
+function goTo(tab) { ui.tab = tab; render(); scrollTo(0, 0); }
+
+tabs.addEventListener("click", (e) => {
+  const b = /** @type {HTMLElement|null} */ (/** @type {HTMLElement} */ (e.target).closest("button[data-tab]"));
+  if (b) goTo(/** @type {Tab} */ (b.dataset.tab));
+});
+main.addEventListener("click", (e) => {
+  const t = /** @type {HTMLElement} */ (e.target);
+  const day = /** @type {HTMLElement|null} */ (t.closest("[data-day]"));
+  if (day) { ui.day = Number(day.dataset.day); render(); return; }
+  const mode = /** @type {HTMLElement|null} */ (t.closest("[data-trends]"));
+  if (mode) { ui.trends = /** @type {"range"|"models"} */ (mode.dataset.trends); render(); return; }
+  const tab = /** @type {HTMLElement|null} */ (t.closest("[data-tab]"));
+  if (tab) goTo(/** @type {Tab} */ (tab.dataset.tab));
+});
+
+/** @param {Forecast|null|undefined} f */
+const use = (f) => { days = f ? summarise(f) : null; };
 
 /** Show the saved forecast at once, then refresh from the network. @param {Place} place */
 async function show(place) {
+  if (current !== place) ui.day = 0;
   current = place;
   header.render(place);
-  const name = placeLabel(place), cached = getCached(place);
-  forecast = cached?.forecast ?? null;
-  header.setStatus(cached ? `${name} · saved ${timeStamp(cached.savedAt)} · updating…` : `${name} · loading…`);
+  const cached = getCached(place);
+  use(cached?.forecast);
+  header.setStatus(cached ? `Saved ${timeStamp(cached.savedAt)} · updating…` : "Loading…");
   render();
   try {
     const fresh = await fetchForecast(place);
     if (current !== place) return;
     const entry = putCached(place, fresh);
-    forecast = fresh;
-    header.setStatus(`${name} · updated ${timeStamp(entry.savedAt)}`);
+    use(fresh);
+    header.setStatus(`Updated ${timeStamp(entry.savedAt)}`);
     render();
   } catch (e) {
     if (current !== place) return;
-    header.setStatus(cached ? `${name} · offline, showing forecast from ${timeStamp(cached.savedAt)}` : `${name} · couldn't load: ${/** @type {Error} */ (e).message}`);
+    header.setStatus(cached ? `Offline · showing forecast from ${timeStamp(cached.savedAt)}` : `Couldn't load: ${/** @type {Error} */ (e).message}`);
   }
 }
 
@@ -69,5 +93,4 @@ function locate() {
 }
 
 setLight(isLight());
-addEventListener("resize", debounce(render, RESIZE_DEBOUNCE_MS));
 show(cities.defaultCity);

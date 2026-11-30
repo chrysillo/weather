@@ -3,7 +3,7 @@
 
 /** @typedef {"ukmo_seamless"|"ecmwf_ifs025"|"gfs_seamless"|"icon_seamless"|"meteofrance_seamless"} ModelId */
 
-/** @typedef {{ id: ModelId, name: string, color: string }} Model */
+/** @typedef {{ id: ModelId, name: string, short: string, color: string }} Model */
 
 /** @typedef {"tempMax"|"tempMin"|"rain"|"snow"|"gusts"|"weatherCode"|"sunshine"} DailyKey */
 /** @typedef {"rain"|"cloud"|"gusts"|"pressure"|"cape"|"visibility"} HourlyKey */
@@ -40,8 +40,19 @@
 
 /** @typedef {{ forecast: Forecast, savedAt: number }} CachedForecast */
 
-/** Cell of the shared day table. `html` is trusted markup.
- * @typedef {{ html: string, className?: string, title?: string, style?: string }} Cell
- * @typedef {{ label: string, color?: string, cells: Cell[] }} Row */
+/** One daily measure across models: average, lowest, highest, each model, and the model furthest from the average.
+ * @typedef {{ avg: number|null, min: number|null, max: number|null, models: Partial<Record<ModelId, number|null>>, outlier: ModelId|null }} Stat */
+
+/** @typedef {"thunder"|"gale"|"gust"|"rain"|"snow"|"frost"|"fog"|"storm"} EventKey */
+/** Notable weather on a day and the models that predict it. @typedef {{ key: EventKey, models: ModelId[] }} DayEvent */
+
+/** Model-average hourly values plus the spread across models. "wet" counts models with rain that hour.
+ * @typedef {{ t: string, rain: number, rainMin: number, rainMax: number, wet: number, cloud: number, gust: number, gustMin: number, gustMax: number }} HourSummary */
+
+/** @typedef {{ label: string, from: number, to: number, cloud: number|null, rain: number|null, gust: number|null, hours: HourSummary[] }} PartSummary */
+
+/** Everything the screens show for one day, derived from the normalised forecast.
+ * @typedef {{ date: string, tempMax: Stat, tempMin: Stat, rain: Stat, snow: Stat, gusts: Stat, sunshine: Stat, cloud: Stat,
+ *   code: Partial<Record<ModelId, number|null>>, dayCloud: number|null, parts: PartSummary[], hours: HourSummary[], events: DayEvent[] }} DaySummary */
 
 export {};

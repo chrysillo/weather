@@ -2,13 +2,13 @@
 /** @typedef {import("../types.js").Model} Model */
 /** @typedef {import("../types.js").Place} Place */
 
-/** Weather models compared throughout the app. @type {Model[]} */
+/** Weather models compared throughout the app. Colours are CSS tokens (colour-blind safe, set per theme in app.css). @type {Model[]} */
 export const MODELS = [
-  { id: "ukmo_seamless", name: "Met Office", color: "#4fc3f7" },
-  { id: "ecmwf_ifs025", name: "ECMWF", color: "#ffb74d" },
-  { id: "gfs_seamless", name: "GFS (US)", color: "#81c784" },
-  { id: "icon_seamless", name: "ICON (DE)", color: "#e57373" },
-  { id: "meteofrance_seamless", name: "Météo-France", color: "#ba68c8" },
+  { id: "ukmo_seamless", name: "Met Office", short: "MO", color: "var(--m1)" },
+  { id: "ecmwf_ifs025", name: "ECMWF", short: "EC", color: "var(--m2)" },
+  { id: "gfs_seamless", name: "GFS (US)", short: "GFS", color: "var(--m3)" },
+  { id: "icon_seamless", name: "ICON (DE)", short: "ICON", color: "var(--m4)" },
+  { id: "meteofrance_seamless", name: "Météo-France", short: "MF", color: "var(--m5)" },
 ];
 export const MODEL_BY_ID = Object.fromEntries(MODELS.map((m) => [m.id, m]));
 
@@ -27,15 +27,15 @@ export const STORAGE_KEYS = {
   forecast: (/** @type {string} */ key) => `forecast:v2:${key}`,
 };
 
-/** Parts of the day as [label, startHour, endHour). */
+/** Parts of the day in reading order as [label, startHour, endHour). Night is the early hours of the same date. */
 export const DAY_PARTS = /** @type {const} */ ([
+  ["Night", 0, 6],
   ["Morning", 6, 12],
   ["Afternoon", 12, 18],
   ["Evening", 18, 24],
-  ["Night", 0, 6],
 ]);
 
-/** Thresholds for warnings and highlights. */
+/** Thresholds for warnings, icons and colour scales. */
 export const LIMITS = {
   gustStrong: 55, // km/h
   gustGale: 75,
@@ -46,19 +46,20 @@ export const LIMITS = {
   thunderCape: 800, // J/kg
   thunderCode: 95, // WMO weather code
   pressureFall: 10, // hPa in 24h
-  rainLight: 0.1, // mm
-  rainWet: 0.5, // mm in a part of the day
-  dayRainy: 1, // mm/day
-  dayShowery: 0.2,
+  rainLight: 0.1, // mm in an hour or part of the day: anything less counts as dry
+  rateModerate: 0.5, // mm/h
+  rateHeavy: 4, // mm/h
+  dayShowery: 0.2, // mm/day
+  dayModerate: 2,
+  dayHeavy: 10,
+  skyClear: 20, // cloud %
+  skyPart: 70,
+  majority: 3, // models out of 5
 };
 
-/** Colour scales for the day-by-day table: value at full strength, RGB. */
-export const HEAT = {
-  rain: { max: 15, rgb: "66,135,245" },
-  gusts: { max: 75, rgb: "229,57,53" },
-  sun: { max: 8, rgb: "255,193,7" },
-  temp: { mid: 12, range: 12, cold: "66,135,245", warm: "245,124,0" },
-};
+/** Temperature colour scale: [°C, [r, g, b]]. */
+export const TEMP_STOPS = /** @type {[number, [number, number, number]][]} */ ([
+  [-5, [47, 79, 160]], [0, [76, 143, 208]], [5, [98, 182, 196]], [10, [169, 207, 122]], [15, [240, 197, 75]], [20, [240, 138, 60]], [25, [217, 78, 51]],
+]);
 
 export const LOCATION_OPTIONS = { maximumAge: 600000, timeout: 15000 };
-export const RESIZE_DEBOUNCE_MS = 150;
