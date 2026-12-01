@@ -5,13 +5,13 @@
 /* Tokens. Dark is the default theme; .light on <html> switches. Colour roles:
    ink/soft/rule/faint = text and structure · r1-r3 = light/moderate/heavy rain · g0-g2 = ordinary/strong/gale gusts
    a1/a2 = some disagreement/split · m1-m5 = the five models (Okabe-Ito, colour-blind safe)
-   on-strong = text on solid heavy-rain tiles · on-g1/on-g2 = text on solid strong/gale gust chips and tiles (each kept at 4.5:1 or more) */
+   on-strong = text on solid heavy-rain tiles · on-g1/on-g2 = text on solid strong/gale gust chips and tiles · g0-deep/on-g0-deep = the dark end of the grey gust chips and its text */
 :root{
   --bg:#11161C;--card:#19202A;--ink:#E9EDF1;--soft:#9AA5B2;--rule:#2A323C;--faint:#1E262F;
   --sun:#F5C451;--moon:#AEB9C8;--cloud:#4F5A68;--cloud-dark:#9AA6B4;--cloud-line:#8995A3;
   --r1:#365E88;--r2:#4A8FDA;--r3:#8CC2FF;--snow:#B2A6F2;--bolt:#F5B93A;--frost:#6BC3DD;
   --g0:#4A5562;--g1:#F29A38;--g2:#FF6B5E;--warn:#F2A65A;--warnbg:#2B1F14;
-  --m1:#56A8E0;--m2:#F0B030;--m3:#2CC598;--m4:#FF7A3D;--m5:#E59AC6;--a1:#E8A53A;--a2:#FF6B5E;--on-strong:#11161C;--on-g1:#11161C;--on-g2:#11161C;
+  --m1:#56A8E0;--m2:#F0B030;--m3:#2CC598;--m4:#FF7A3D;--m5:#E59AC6;--a1:#E8A53A;--a2:#FF6B5E;--on-strong:#11161C;--on-g1:#11161C;--on-g2:#11161C;--g0-deep:#4A5562;--on-g0-deep:#E9EDF1;
   --serif:"Newsreader",Georgia,serif;--sans:"Public Sans",system-ui,sans-serif;
   color-scheme:dark}
 .light{
@@ -19,7 +19,7 @@
   --sun:#EFB12C;--moon:#B9C3D0;--cloud:#C9D2DC;--cloud-dark:#5E6B7A;--cloud-line:#7F8D9C;
   --r1:#74AEE6;--r2:#2B6CB3;--r3:#1C4B96;--snow:#8676D6;--bolt:#E4A015;--frost:#53A7C2;
   --g0:#8792A0;--g1:#E2831B;--g2:#C3352B;--warn:#A34A00;--warnbg:#FCEEDD;
-  --m1:#0072B2;--m2:#D98A00;--m3:#009E73;--m4:#D55E00;--m5:#CC79A7;--a1:#E0A030;--a2:#CF4A3B;--on-strong:#FFFFFF;--on-g1:#17202A;--on-g2:#FFFFFF;
+  --m1:#0072B2;--m2:#D98A00;--m3:#009E73;--m4:#D55E00;--m5:#CC79A7;--a1:#E0A030;--a2:#CF4A3B;--on-strong:#FFFFFF;--on-g1:#FFFFFF;--on-g2:#FFFFFF;--g0-deep:#596472;--on-g0-deep:#FFFFFF;
   color-scheme:light}
 
 *{box-sizing:border-box}
