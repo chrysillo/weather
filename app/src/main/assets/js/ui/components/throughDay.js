@@ -1,7 +1,7 @@
 // @ts-check
-// Through the day: one chart of the selected day's 24 hours. A weather icon every three hours along the top, then two lanes
-// of bars on the same hours: rain (the wettest hour labelled) and gusts coloured by strength (the strongest as a chip),
-// and the hours along the bottom as the x axis.
+// Through the day: one chart of the selected day's 24 hours. A weather icon every three hours along the top, then bars
+// from one shared baseline: rain rising above it (the wettest hour labelled) and gusts hanging below it, coloured by
+// strength (the strongest as a chip), and the hours along the bottom as the x axis.
 import { gustColor, rainColor, rateLevel } from "../scales.js";
 import { AXES } from "../../config/constants.js";
 import { weatherIcon, hoursIcon } from "../weatherIcons.js";
@@ -47,15 +47,13 @@ export function throughDay(d) {
   const rainPeak = wetRain >= 0.05
     ? `<span class="pk" style="left:${x(wet)}%;bottom:${height(wetRain)}%">${mm(wetRain)}<small> mm</small></span>` : "";
   const windyGust = windy >= 0 ? d.hours[windy].gust ?? 0 : 0;
-  const gustPeak = windy >= 0 ? `<span class="pk" style="left:${x(windy)}%;bottom:${gustHeight(windyGust)}%">${gustChip(windyGust)}</span>` : "";
+  const gustPeak = windy >= 0 ? `<span class="pk" style="left:${x(windy)}%;top:${gustHeight(windyGust)}%">${gustChip(windyGust)}</span>` : "";
   const ticks = TICKS.map((t) => `<span style="left:${(t / 24) * 100}%">${String(t).padStart(2, "0")}</span>`).join("");
 
   return `<div class="sech"><span class="lbl">Through the day</span></div>
     <div class="ttd" aria-hidden="true">
       <div class="wxr">${icons.join("")}</div>
-      <div class="ln">Rain <small>mm</small></div>
       <div class="hb">${d.hours.map(rainBar).join("")}${rainPeak}</div>
-      <div class="ln">Gusts <small>mph</small></div>
       <div class="hb gb">${d.hours.map(gustBar).join("")}${gustPeak}</div>
       <div class="hx">${ticks}</div>
     </div>`;
