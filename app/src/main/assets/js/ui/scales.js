@@ -12,6 +12,8 @@ export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const gustLevel = (v) => (v == null ? 0 : v >= LIMITS.gustGale ? 2 : v >= LIMITS.gustStrong ? 1 : 0);
 /** @param {number|null} v */
 export const gustColor = (v) => ["var(--g0)", "var(--g1)", "var(--g2)"][gustLevel(v)];
+/** Text on a solid gust colour: each level has its own token so every theme can keep 4.5:1. @param {number|null} v */
+export const gustInk = (v) => ["var(--ink)", "var(--on-g1)", "var(--on-g2)"][gustLevel(v)];
 /** Opacity for ordinary gusts: deeper as they approach "strong". @param {number|null} v */
 export const gustOpacity = (v) => (gustLevel(v) ? 1 : clamp((v ?? 0) / LIMITS.gustStrong, 0.3, 0.9));
 

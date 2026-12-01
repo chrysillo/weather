@@ -2,7 +2,7 @@
 // Small reusable marks: interface icons, gust chips, coverage note, event chips, model legend.
 import { LIMITS, MODELS } from "../config/constants.js";
 import { majorityOf } from "../data/codes.js";
-import { gustColor, gustLevel, clamp } from "./scales.js";
+import { gustColor, gustInk, gustLevel, clamp } from "./scales.js";
 import { weatherIcon, bolt } from "./weatherIcons.js";
 import { round } from "./format.js";
 import { esc } from "./dom.js";
@@ -43,14 +43,14 @@ export function fillIcons(root) {
   });
 }
 
-/** Ordinary gusts in grey, from barely there to full --g0 as they near "strong"; light text once the fill is dark. @param {number} t 0..1 of the way to "strong" */
-const gustRamp = (t) => `background:color-mix(in oklab,var(--g0) ${Math.round(12 + 88 * t)}%,var(--card));color:${t > 0.7 ? "var(--on-strong)" : "var(--ink)"}`;
+/** Ordinary gusts in grey, from barely there to full --g0 as they near "strong". Text stays --ink, which reads on the whole ramp in both themes. @param {number} t 0..1 of the way to "strong" */
+const gustRamp = (t) => `background:color-mix(in oklab,var(--g0) ${Math.round(12 + 88 * t)}%,var(--card));color:var(--ink)`;
 
 /** Gust value on a pill: grey that deepens with speed, then solid orange (strong) or red (gale). @param {number|null} v */
 export function gustChip(v) {
   const level = gustLevel(v);
   const style = level
-    ? `background:${gustColor(v)};color:var(--on-strong)`
+    ? `background:${gustColor(v)};color:${gustInk(v)}`
     : gustRamp(clamp((v ?? 0) / LIMITS.gustStrong, 0, 1));
   return `<span class="gch" style="${style}">${round(v)}</span>`;
 }

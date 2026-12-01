@@ -1,11 +1,11 @@
 // @ts-check
 // Numbers grid: one row per measure or model, one column per day, each value printed on a tile whose colour carries the meaning.
 import { LIMITS, MODELS } from "../../config/constants.js";
-import { clamp, dayRainLevel, gustColor, gustLevel, hasSnow, rainColor, sunAxis, tempColor } from "../scales.js";
+import { clamp, dayRainLevel, gustColor, gustInk, gustLevel, hasSnow, rainColor, sunAxis, tempColor } from "../scales.js";
 import { mm, num, round, weekday } from "../format.js";
 import { esc } from "../dom.js";
 /** @typedef {import("../../types.js").DaySummary} DaySummary */
-/** @typedef {{ text: string, bg: string, light?: boolean }} Tile */
+/** @typedef {{ text: string, bg: string, light?: boolean, ink?: string }} Tile */
 /** @typedef {{ label: string, unit?: string, color?: string, tiles: Tile[] }} GridRow */
 
 /** @param {string} color @param {number} f share of the colour over the faint ground, 0-1 */
@@ -19,7 +19,7 @@ const TINT = { temp: 0.6, rainLight: 0.7, rain: 0.85, base: 0.3, gust: 0.5, sun:
 export function numGrid(days, rows, selected) {
   const head = `<span></span>` + days.map((d, i) => `<span class="dh${i === selected ? " on" : ""}">${weekday(d.date)}</span>`).join("");
   const label = (/** @type {GridRow} */ r) => `<span class="rl"${r.color ? ` style="color:${r.color}"` : ""}>${esc(r.label)}${r.unit ? `<small>${esc(r.unit)}</small>` : ""}</span>`;
-  const tile = (/** @type {Tile} */ t) => `<span class="tile${t.light ? " strong" : ""}" style="background:${t.bg}">${esc(t.text)}</span>`;
+  const tile = (/** @type {Tile} */ t) => `<span class="tile${t.light ? " strong" : ""}" style="background:${t.bg}${t.ink ? `;color:${t.ink}` : ""}">${esc(t.text)}</span>`;
   const body = rows.map((r) => label(r) + r.tiles.map(tile).join("")).join("");
   return `<div class="ng" style="grid-template-columns:40px repeat(${days.length},1fr)">${head}${body}</div>`;
 }
@@ -37,7 +37,7 @@ const snowTile = (v) => (v == null ? EMPTY : v >= 0.05 ? { text: num(v, 1), bg: 
 /** @param {number|null} v @returns {Tile} */
 function gustTile(v) {
   if (v == null) return EMPTY;
-  return gustLevel(v) ? { text: round(v), bg: gustColor(v), light: true } : { text: round(v), bg: tint("var(--g0)", TINT.base + (TINT.gust * v) / LIMITS.gustStrong) };
+  return gustLevel(v) ? { text: round(v), bg: gustColor(v), ink: gustInk(v) } : { text: round(v), bg: tint("var(--g0)", TINT.base + (TINT.gust * v) / LIMITS.gustStrong) };
 }
 
 /** Values variant: the week's model averages, shaded by the shared scales. @param {DaySummary[]} days @param {number} selected */

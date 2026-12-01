@@ -7,23 +7,20 @@ import { weatherIcon, dayIcon } from "../weatherIcons.js";
 import { coverageNote, eventChips, lineIcon } from "../glyphs.js";
 import { degrees, longDate, mm, num, round } from "../format.js";
 /** @typedef {import("../../types.js").DaySummary} DaySummary */
-/** @typedef {[number, number, string]} Zone from, to, colour */
-
 /**
- * Horizontal scale: optional coloured zones and a bar filled to the average. Only the zones when there is no value.
- * @param {number|null} v @param {number} max @param {Zone[]} zones @param {string} color
+ * Horizontal scale: a neutral track, a bar filled to the average, and a tick at each threshold (moderate/heavy rain,
+ * strong/gale gusts) so the bar reads against them. Only the track and ticks when there is no value.
+ * @param {number|null} v @param {number} max @param {number[]} ticks values to mark @param {string} color
  */
-export function scaleBar(v, max, zones, color) {
+export function scaleBar(v, max, ticks, color) {
   const p = (/** @type {number} */ x) => clamp((x / max) * 100, 0, 100);
-  const z = zones.map(([a, b, c]) => `<i class="zone" style="left:${p(a)}%;width:${p(b) - p(a)}%;background:${c}"></i>`).join("");
+  const t = ticks.filter((x) => x < max).map((x) => `<i class="tick" style="left:${p(x)}%"></i>`).join("");
   const fill = v == null ? "" : `<i class="fill" style="width:${Math.max(1.5, p(v))}%;background:${color}"></i>`;
-  return `<div class="scale" aria-hidden="true">${z}${fill}</div>`;
+  return `<div class="scale" aria-hidden="true">${fill}${t}</div>`;
 }
 
-/** @param {number} max */
-const rainZones = (max) => /** @type {Zone[]} */ ([[0, LIMITS.dayModerate, "var(--r1)"], [LIMITS.dayModerate, LIMITS.heavyRain, "var(--r2)"], [LIMITS.heavyRain, max, "var(--r3)"]]);
-/** @param {number} max */
-const gustZones = (max) => /** @type {Zone[]} */ ([[0, LIMITS.gustStrong, "var(--g0)"], [LIMITS.gustStrong, LIMITS.gustGale, "var(--g1)"], [LIMITS.gustGale, max, "var(--g2)"]]);
+const RAIN_TICKS = [LIMITS.dayModerate, LIMITS.heavyRain];
+const GUST_TICKS = [LIMITS.gustStrong, LIMITS.gustGale];
 
 /** @param {string} icon @param {string} label @param {string} value @param {string} unit @param {string} bar */
 const row = (icon, label, value, unit, bar) =>
@@ -34,9 +31,9 @@ export function dayPanel(d, sunMax = AXES.sunshine) {
   const icon = dayIcon(d);
   const rainMax = Math.max(AXES.rainDay, d.rain.avg ?? 0), gustMax = Math.max(AXES.gusts, d.gusts.avg ?? 0), snowMax = Math.max(AXES.snow, d.snow.avg ?? 0);
   const rows = [
-    row(lineIcon("drop", 16, "var(--r2)"), "Rain", mm(d.rain.avg), "mm", scaleBar(d.rain.avg, rainMax, rainZones(rainMax), "var(--r2)")),
+    row(lineIcon("drop", 16, "var(--r2)"), "Rain", mm(d.rain.avg), "mm", scaleBar(d.rain.avg, rainMax, RAIN_TICKS, "var(--r2)")),
     hasSnow(d) ? row(lineIcon("flake", 16, "var(--snow)"), "Snow", num(d.snow.avg, 1), "cm", scaleBar(d.snow.avg, snowMax, [], "var(--snow)")) : "",
-    row(lineIcon("wind", 16, gustColor(d.gusts.avg)), "Gusts", round(d.gusts.avg), "mph", scaleBar(d.gusts.avg, gustMax, gustZones(gustMax), gustColor(d.gusts.avg))),
+    row(lineIcon("wind", 16, gustColor(d.gusts.avg)), "Gusts", round(d.gusts.avg), "mph", scaleBar(d.gusts.avg, gustMax, GUST_TICKS, gustColor(d.gusts.avg))),
     row(lineIcon("sun", 16, "var(--sun)"), "Sun", num(d.sunshine.avg, 1), "h", scaleBar(d.sunshine.avg, sunMax, [], "var(--sun)")),
     row(lineIcon("cloud", 16, "var(--cloud-line)"), "Cloud", round(d.cloud.avg), "% day", scaleBar(d.cloud.avg, AXES.cloud, [], "var(--cloud-dark)")),
   ];

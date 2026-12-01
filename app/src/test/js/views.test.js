@@ -32,14 +32,23 @@ test("no NaN or undefined leaks into markup", () => {
   assert.ok(!/NaN|undefined/.test(html));
 });
 
-test("every week column has the same rows when one day has snow", async () => {
+test("every week column has one precipitation line; snow takes the rain's place on a snow day", async () => {
   const { weekColumns } = await import("../../main/assets/js/ui/components/weekColumns.js");
   const { makeForecast, setDaily } = await import("./fixtures.js");
-  const f = makeForecast();
-  for (const id of Object.keys(f.daily.snow)) setDaily(f, "snow", id, 2, 3);
+  const f = makeForecast({ daily: { rain: 3 } });
+  for (const id of Object.keys(f.daily.snow)) setDaily(f, "snow", id, 2, 1.5);
   const cols = weekColumns(summarise(f), 0).split("<button").slice(1);
-  const rowCounts = cols.map((c) => (c.match(/class="rn"/g) ?? []).length);
-  assert.deepEqual(new Set(rowCounts), new Set([2]));
+  const rowCounts = cols.map((c) => (c.match(/class="rn/g) ?? []).length);
+  assert.deepEqual(new Set(rowCounts), new Set([1]));
+  assert.ok(cols[2].includes(">1.5<small> cm</small>") && !cols[2].includes(">3.0<"));
+  assert.ok(cols[0].includes(">3.0<"));
+});
+
+test("a dry day reads Dry in the week strip", async () => {
+  const { weekColumns } = await import("../../main/assets/js/ui/components/weekColumns.js");
+  const { makeForecast } = await import("./fixtures.js");
+  const cols = weekColumns(summarise(makeForecast({ daily: { rain: 0 } })), 0).split("<button").slice(1);
+  assert.ok(cols.every((c) => c.includes(">Dry<")));
 });
 
 test("the forecast tab lists only events most models agree on; the models tab shows the rest", async () => {

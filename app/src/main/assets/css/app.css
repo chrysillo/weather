@@ -5,21 +5,21 @@
 /* Tokens. Dark is the default theme; .light on <html> switches. Colour roles:
    ink/soft/rule/faint = text and structure · r1-r3 = light/moderate/heavy rain · g0-g2 = ordinary/strong/gale gusts
    a1/a2 = some disagreement/split · m1-m5 = the five models (Okabe-Ito, colour-blind safe)
-   on-strong = text on solid strong/gale/heavy tiles and chips */
+   on-strong = text on solid heavy-rain tiles · on-g1/on-g2 = text on solid strong/gale gust chips and tiles (each kept at 4.5:1 or more) */
 :root{
   --bg:#11161C;--card:#19202A;--ink:#E9EDF1;--soft:#9AA5B2;--rule:#2A323C;--faint:#1E262F;
   --sun:#F5C451;--moon:#AEB9C8;--cloud:#4F5A68;--cloud-dark:#9AA6B4;--cloud-line:#8995A3;
   --r1:#365E88;--r2:#4A8FDA;--r3:#8CC2FF;--snow:#B2A6F2;--bolt:#F5B93A;--frost:#6BC3DD;
   --g0:#4A5562;--g1:#F29A38;--g2:#FF6B5E;--warn:#F2A65A;--warnbg:#2B1F14;
-  --m1:#56A8E0;--m2:#F0B030;--m3:#2CC598;--m4:#FF7A3D;--m5:#E59AC6;--a1:#E8A53A;--a2:#FF6B5E;--on-strong:#11161C;
+  --m1:#56A8E0;--m2:#F0B030;--m3:#2CC598;--m4:#FF7A3D;--m5:#E59AC6;--a1:#E8A53A;--a2:#FF6B5E;--on-strong:#11161C;--on-g1:#11161C;--on-g2:#11161C;
   --serif:"Newsreader",Georgia,serif;--sans:"Public Sans",system-ui,sans-serif;
   color-scheme:dark}
 .light{
   --bg:#F3F5F6;--card:#FFFFFF;--ink:#17202A;--soft:#5D6876;--rule:#D9DFE4;--faint:#E9EDF0;
   --sun:#EFB12C;--moon:#B9C3D0;--cloud:#C9D2DC;--cloud-dark:#5E6B7A;--cloud-line:#7F8D9C;
-  --r1:#8EC0EE;--r2:#3D88D6;--r3:#1C4B96;--snow:#8676D6;--bolt:#E4A015;--frost:#53A7C2;
+  --r1:#74AEE6;--r2:#2B6CB3;--r3:#1C4B96;--snow:#8676D6;--bolt:#E4A015;--frost:#53A7C2;
   --g0:#8792A0;--g1:#E2831B;--g2:#C3352B;--warn:#A34A00;--warnbg:#FCEEDD;
-  --m1:#0072B2;--m2:#D98A00;--m3:#009E73;--m4:#D55E00;--m5:#CC79A7;--a1:#E0A030;--a2:#CF4A3B;--on-strong:#FFFFFF;
+  --m1:#0072B2;--m2:#D98A00;--m3:#009E73;--m4:#D55E00;--m5:#CC79A7;--a1:#E0A030;--a2:#CF4A3B;--on-strong:#FFFFFF;--on-g1:#17202A;--on-g2:#FFFFFF;
   color-scheme:light}
 
 *{box-sizing:border-box}
@@ -37,6 +37,8 @@ header{background:var(--bg);padding:12px 14px 8px;border-bottom:1px solid transp
 .place::after{content:"";position:absolute;right:4px;top:50%;width:7px;height:7px;margin-top:-6px;border:solid var(--soft);border-width:0 1.6px 1.6px 0;transform:rotate(45deg);pointer-events:none}
 .place select option{background:var(--card);font:14px var(--sans)}
 button.icon{color:var(--soft);padding:6px;border-radius:8px}
+/* Header buttons: 44px touch targets that take the same room as the 32px icons did. */
+header button.icon{padding:12px;margin:-6px -4px}
 /* Icon button with the same frame and height as the text inputs next to it. */
 button.icon.boxed{display:grid;place-items:center;width:38px;height:38px;padding:0;flex:none;color:var(--ink);border:1px solid var(--rule);background:var(--card)}
 button.icon.boxed:disabled{opacity:.35}
@@ -49,7 +51,7 @@ main{padding:4px 14px 96px}
 .sec{margin-top:16px}
 .rule{border-top:1px solid var(--rule);padding-top:12px}
 .sech{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
-.sech>span:last-child:not(.lbl){font-size:10.5px;color:var(--soft);text-align:right}
+.sech>span:last-child:not(.lbl){font-size:11px;color:var(--soft);text-align:right}
 .legend{display:flex;flex-wrap:wrap;gap:3px 9px;font-size:10.5px;color:var(--soft);margin-top:6px}
 .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px;vertical-align:-1px}
 .legend i.sq{border-radius:2px}
@@ -58,6 +60,7 @@ main{padding:4px 14px 96px}
 #tabs{position:fixed;left:0;right:0;bottom:0;z-index:4;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-top:1px solid var(--rule);padding:0 4px 10px}
 #tabs button{display:grid;justify-items:center;gap:3px;padding-top:9px;font-size:10.5px;font-weight:600;color:var(--soft);box-shadow:inset 0 2px 0 transparent}
 #tabs button.on{color:var(--ink);box-shadow:inset 0 2px 0 var(--ink)}
+#tabs button:active{opacity:.7}
 
 /* glyphs */
 .gch{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:18px;padding:0 5px;border-radius:9px;font-weight:700;font-size:11px;line-height:1}
@@ -69,7 +72,10 @@ main{padding:4px 14px 96px}
 .wk{display:grid;grid-auto-flow:column;grid-auto-columns:90px;gap:8px;margin:8px -14px 0;padding:8px 14px;background:var(--faint);scroll-padding-inline:14px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .wk::-webkit-scrollbar{display:none}
 .col{display:grid;justify-items:center;align-content:start;gap:5px;padding:9px 10px 10px;min-width:0;box-sizing:border-box;border-radius:12px;position:relative;scroll-snap-align:start}
-.col.sel{background:var(--card);box-shadow:0 0 0 1px var(--rule)}
+.col{transition:transform .12s ease-out}
+.col:active{transform:scale(.96)}
+.col.sel{background:var(--card);box-shadow:0 0 0 1px var(--rule);animation:sel-in .18s ease-out}
+@keyframes sel-in{from{background:transparent;box-shadow:0 0 0 1px transparent}}
 .col .dh{display:flex;align-items:baseline;gap:4px;white-space:nowrap}
 .col .d{font-weight:700;font-size:14px;line-height:1}
 .col .dd{font-size:13px;color:var(--soft);line-height:1}
@@ -77,30 +83,33 @@ main{padding:4px 14px 96px}
 .col .hi{font-weight:700;font-size:17px}
 .col .lo{font-size:13px;color:var(--soft)}
 .col .rn{font-weight:700;font-size:13.5px}
+.col .rn small{font-weight:600;font-size:11px}
+.col .rn.dry{color:var(--soft);font-weight:600;font-size:12.5px}
 .col .gch{height:22px;min-width:34px;border-radius:11px;font-size:13px}
-.col .flag{position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--warn)}
+.col .flag{position:absolute;top:6px;right:6px;line-height:0}
 
 /* selected day */
-.day{margin-top:14px;border-top:1px solid var(--rule);padding-top:12px}
+.day{margin-top:16px}
 .dayh{display:flex;align-items:center;gap:12px;margin-top:4px}
 .big{font:500 46px/1 var(--serif);letter-spacing:-.02em}
 .big small{font-size:24px;color:var(--soft)}
 .srows{margin-top:10px}
 .srow{display:grid;grid-template-columns:18px 44px 64px 1fr;align-items:center;gap:7px;padding:6px 0;border-top:1px solid var(--rule)}
-.srow .k{font-size:11.5px;color:var(--soft)}
+.srow .k{font-size:12.5px;color:var(--soft)}
 .srow .v{font-weight:700;font-size:13px;text-align:left;white-space:nowrap}
 /* Rows read as a table: icon, label, value and unit, all left-aligned in fixed columns. */
 .srow .v small{font-weight:400;color:var(--soft);font-size:10.5px;margin-left:2px}
 .scale{position:relative;height:8px;border-radius:4px;background:var(--faint)}
 .scale i{position:absolute;top:0;bottom:0}
-.scale .zone{opacity:.28}
+/* Threshold marks (moderate/heavy rain, strong/gale gusts) */
+.scale .tick{top:-2px;bottom:-2px;width:1.5px;margin-left:-.75px;border-radius:1px;background:var(--soft);opacity:.6}
 .scale .fill{left:0;top:1px;bottom:1px;border-radius:3px}
 
 /* through the day */
 .ttd{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1px solid var(--rule);border-radius:14px;overflow:hidden}
-.ttd>div{display:grid;justify-items:center;gap:3px;padding:8px 4px 0;min-width:0}
+.ttd>div{display:grid;justify-items:center;gap:3px;padding:8px 6px 7px;min-width:0}
 .ttd>div+div{border-left:1px solid var(--rule)}
-.ttd .pl{font-weight:700;font-size:11.5px}.ttd .hr{font-size:9.5px;color:var(--soft)}
+.ttd .pl{font-weight:700;font-size:11.5px}.ttd .hr{font-size:10.5px;color:var(--soft)}
 .ttd .rv{font-weight:700;font-size:11.5px}
 .ttd .hb{display:flex;align-items:flex-end;gap:1px;height:24px;width:100%;margin-top:3px}
 .ttd .hb i{flex:1;border-radius:1px 1px 0 0}
@@ -162,9 +171,23 @@ main{padding:4px 14px 96px}
 .city button.icon:disabled{opacity:.3}
 .add-row{margin-top:12px}
 #addmsg{margin-top:6px;min-height:1.4em} /* room kept for the message so the list below doesn't jump */
-@media (prefers-reduced-motion:reduce){.track,.track:after{transition:none}}
+@media (prefers-reduced-motion:reduce){.track,.track:after,.col{transition:none}.col.sel,.skel i{animation:none}.col:active{transform:none}}
 
 /* Missing data: models that don't reach a day, hours with no values */
 .cov{margin-left:8px;padding:1px 6px;border-radius:8px;background:var(--faint);color:var(--soft);letter-spacing:0;text-transform:none;font-weight:500}
 .ttd .hb i.na,.ttd .gs i.na{background:repeating-linear-gradient(135deg,var(--faint) 0 2px,transparent 2px 4px);height:100%}
 .empty{padding:32px 16px;text-align:center;color:var(--soft)}
+
+/* Loading and failure, before any forecast is saved for the place */
+.skel i{display:block;border-radius:6px;background:var(--rule);animation:pulse 1.2s ease-in-out infinite alternate}
+.skel .wk{pointer-events:none}
+.skel .col{gap:9px;padding-top:12px;height:177px}
+.skel .col i{width:36px;height:12px}.skel .col i.ic{width:38px;height:30px;border-radius:15px}.skel .col i.ch{width:34px;height:22px;border-radius:11px;margin-top:auto}
+.sk-day{margin-top:18px;display:grid;gap:12px}
+.sk-day i{height:14px}.sk-day i.w40{width:40%;height:11px}.sk-day i.big{width:55%;height:46px}
+@keyframes pulse{from{opacity:.45}to{opacity:1}}
+.msg{margin-top:24px;padding:20px 16px;border:1px solid var(--rule);border-radius:14px;background:var(--card);text-align:center}
+.msg-t{margin:0 0 4px;font:500 19px/1.2 var(--serif)}
+.msg .sub{margin:0}
+.btn{margin-top:14px;padding:9px 18px;border-radius:9px;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px}
+.btn:focus-visible{outline:2px solid var(--r2);outline-offset:2px}
