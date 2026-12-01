@@ -9,6 +9,7 @@ import { AXES, LIMITS } from "../../config/constants.js";
 import { weatherIcon, hoursIcon } from "../weatherIcons.js";
 import { gustChip } from "../glyphs.js";
 import { mm } from "../format.js";
+import { majorityOf } from "../../data/codes.js";
 /** @typedef {import("../../types.js").DaySummary} DaySummary */
 /** @typedef {import("../../types.js").HourSummary} HourSummary */
 
@@ -51,7 +52,9 @@ export function throughDay(d) {
   const skyBar = (/** @type {HourSummary} */ h, /** @type {number} */ i) => {
     if (h.rain != null && h.rain >= 0.05) return `<i style="height:${height(h.rain)}%;background:${rainColor(Math.max(1, rateLevel(h.rain)))}"></i>`;
     if (h.rain == null && h.cloud == null) return `<i class="na"></i>`;
-    const sun = h.cloud == null ? 0 : lit(i) * (1 - h.cloud / 100);
+    // Clear sky in daylight is sunshine, unless most models call fog that hour (fog can come with little "cloud").
+    const foggy = h.fogOf > 0 && h.fog >= majorityOf(h.fogOf);
+    const sun = h.cloud == null || foggy ? 0 : lit(i) * (1 - h.cloud / 100);
     return sun >= 0.05 ? `<i class="sun" style="height:${sun * RAIN_ROOM}%"></i>` : `<i></i>`;
   };
   const gustMax = Math.max(AXES.gusts, ...d.hours.map((h) => h.gust ?? 0));

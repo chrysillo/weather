@@ -30,9 +30,11 @@
 /** Weather-code votes in an hour: how many models had a code, and how many of those called each kind.
  * @typedef {{ n: number, snow: number, drizzle: number, showers: number }} CodeVotes */
 
-/** Model-average hourly values plus the spread across models; null where no model has data. "wet" counts models with rain that hour.
+/** Model-average hourly values plus the spread across models; null where no model has data. "wet" counts models with rain that hour;
+ * "fog" counts models that call fog (a fog code, or visibility under LIMITS.fogVisibility) out of "fogOf" that could.
  * @typedef {{ t: string, rain: number|null, rainMin: number|null, rainMax: number|null, wet: number, cloud: number|null,
- *   gust: number|null, gustMin: number|null, gustMax: number|null, snow: number|null, codes: CodeVotes }} HourSummary */
+ *   gust: number|null, gustMin: number|null, gustMax: number|null, snow: number|null, codes: CodeVotes,
+ *   fog: number, fogOf: number }} HourSummary */
 
 /** @typedef {{ label: string, from: number, to: number, cloud: number|null, rain: number|null, gust: number|null, hours: HourSummary[] }} PartSummary */
 

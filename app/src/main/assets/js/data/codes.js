@@ -6,6 +6,8 @@ import { LIMITS } from "../config/constants.js";
 export const isDrizzleCode = (c) => c >= 51 && c <= 57;
 /** @param {number} c */
 export const isShowerCode = (c) => c >= 80 && c <= 82;
+/** Fog or depositing rime fog. @param {number} c */
+export const isFogCode = (c) => c === 45 || c === 48;
 /** @param {number} c */
 export const isSnowCode = (c) => (c >= 71 && c <= 77) || c === 85 || c === 86;
 /** @param {number} c */

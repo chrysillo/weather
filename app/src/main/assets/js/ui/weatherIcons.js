@@ -104,7 +104,10 @@ export function hoursIcon(hours, night) {
   const clouds = /** @type {number[]} */ (known.map((h) => h.cloud).filter((c) => c != null));
   const cloudAvg = clouds.length ? clouds.reduce((a, b) => a + b, 0) / clouds.length : null;
   const level = peak >= LIMITS.rateHeavy || sum >= LIMITS.partHeavy ? 3 : peak >= LIMITS.rateModerate ? 2 : sum >= LIMITS.rainLight ? 1 : 0;
-  if (!level) return skyIcon(cloudAvg, night);
+  if (!level) {
+    const fog = known.reduce((a, h) => ({ n: a.n + h.fogOf, fog: a.fog + h.fog }), { n: 0, fog: 0 });
+    return fog.n > 0 && fog.fog >= majorityOf(fog.n) ? "fog" : skyIcon(cloudAvg, night);
+  }
   const votes = known.reduce((a, h) => ({ n: a.n + h.codes.n, snow: a.snow + h.codes.snow, drizzle: a.drizzle + h.codes.drizzle, showers: a.showers + h.codes.showers }),
     { n: 0, snow: 0, drizzle: 0, showers: 0 });
   const most = (/** @type {number} */ v) => votes.n > 0 && v >= majorityOf(votes.n);

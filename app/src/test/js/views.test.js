@@ -60,3 +60,12 @@ test("the forecast tab lists only events most models agree on; the models tab sh
   assert.ok(!forecastView(d, 0).includes("Thunder"));
   assert.ok(modelsView(d, 0).includes("Thunder"));
 });
+
+test("through the day shows sun bars in clear dry daylight hours, but not in fog", async () => {
+  const { throughDay } = await import("../../main/assets/js/ui/components/throughDay.js");
+  const { makeForecast } = await import("./fixtures.js");
+  const clear = throughDay(summarise(makeForecast({ hourly: { rain: 0, cloud: 0, weatherCode: 0 } }))[0]);
+  const fog = throughDay(summarise(makeForecast({ hourly: { rain: 0, cloud: 0, weatherCode: 45 } }))[0]);
+  assert.ok(clear.includes('class="sun"'));
+  assert.ok(!fog.includes('class="sun"'));
+});

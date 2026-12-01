@@ -1,7 +1,7 @@
 // @ts-check
 import { DAY_PARTS, DAYTIME, LIMITS, MODELS } from "../config/constants.js";
 import { avgAt, minAt, maxAt, outlierAt, partOfDay, partOfDayPerModel, dailyMeanBetween } from "./stats.js";
-import { isDrizzleCode, isShowerCode, isSnowCode } from "./codes.js";
+import { isDrizzleCode, isShowerCode, isSnowCode, isFogCode } from "./codes.js";
 import { dayEvents } from "./events.js";
 /** @typedef {import("../types.js").Forecast} Forecast */
 /** @typedef {import("../types.js").ModelSeries} ModelSeries */
@@ -27,7 +27,13 @@ function codeVotes(codes, k) {
 
 /** @param {Forecast} f @returns {HourSummary[]} */
 function hourly(f) {
-  const { rain, cloud, gusts, snow, weatherCode } = f.hourly;
+  const { rain, cloud, gusts, snow, weatherCode, visibility } = f.hourly;
+  /** Models that call fog in hour k (a fog code, or visibility under the fog limit), and how many could. @param {number} k */
+  const fogAt = (k) => {
+    const could = MODELS.filter((m) => weatherCode?.[m.id]?.[k] != null || visibility?.[m.id]?.[k] != null);
+    const fog = could.filter((m) => isFogCode(weatherCode?.[m.id]?.[k] ?? -1) || (visibility?.[m.id]?.[k] ?? Infinity) < LIMITS.fogVisibility);
+    return { fog: fog.length, fogOf: could.length };
+  };
   return f.hours.map((t, k) => ({
     t,
     rain: avgAt(rain, k), rainMin: minAt(rain, k), rainMax: maxAt(rain, k),
@@ -36,6 +42,7 @@ function hourly(f) {
     gust: avgAt(gusts, k), gustMin: minAt(gusts, k), gustMax: maxAt(gusts, k),
     snow: avgAt(snow ?? {}, k),
     codes: codeVotes(weatherCode ?? {}, k),
+    ...fogAt(k),
   }));
 }
 
