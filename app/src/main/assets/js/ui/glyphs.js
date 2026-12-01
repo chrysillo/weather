@@ -43,12 +43,15 @@ export function fillIcons(root) {
   });
 }
 
+/** Ordinary gusts in grey, from barely there to full --g0 as they near "strong"; light text once the fill is dark. @param {number} t 0..1 of the way to "strong" */
+const gustRamp = (t) => `background:color-mix(in oklab,var(--g0) ${Math.round(12 + 88 * t)}%,var(--card));color:${t > 0.7 ? "var(--on-strong)" : "var(--ink)"}`;
+
 /** Gust value on a pill: grey that deepens with speed, then solid orange (strong) or red (gale). @param {number|null} v */
 export function gustChip(v) {
   const level = gustLevel(v);
   const style = level
     ? `background:${gustColor(v)};color:var(--on-strong)`
-    : `background:color-mix(in srgb,var(--g0) ${Math.round(30 + 40 * clamp((v ?? 0) / LIMITS.gustStrong, 0, 1))}%,transparent)`;
+    : gustRamp(clamp((v ?? 0) / LIMITS.gustStrong, 0, 1));
   return `<span class="gch" style="${style}">${round(v)}</span>`;
 }
 

@@ -49,7 +49,7 @@ export function valueGrid(days, selected) {
     { label: "Low", unit: "°C", tiles: days.map((d) => tempTile(d.tempMin.avg)) },
     { label: "Rain", unit: "mm", tiles: days.map((d) => rainTile(d.rain.avg)) },
     ...(days.some(hasSnow) ? [{ label: "Snow", unit: "cm", tiles: days.map((d) => snowTile(d.snow.avg)) }] : []),
-    { label: "Gusts", unit: "km/h", tiles: days.map((d) => gustTile(d.gusts.avg)) },
+    { label: "Gusts", unit: "mph", tiles: days.map((d) => gustTile(d.gusts.avg)) },
     { label: "Sun", unit: "h", tiles: days.map((d) => (d.sunshine.avg == null ? EMPTY : { text: num(d.sunshine.avg, 1), bg: tint("var(--sun)", (d.sunshine.avg / sunHi) * TINT.sun) })) },
     { label: "Cloud", unit: "% day", tiles: days.map((d) => (d.cloud.avg == null ? EMPTY : { text: round(d.cloud.avg), bg: tint("var(--cloud-dark)", (d.cloud.avg / 100) * TINT.cloud) })) },
   ];
@@ -59,7 +59,7 @@ export function valueGrid(days, selected) {
 /** The diverging colour pairs used by the differences variant. */
 export const DIFF = {
   rain: { scale: 8, more: "var(--r2)", less: "var(--sun)", words: ["wetter", "drier"], dp: 1, unit: "mm" },
-  gusts: { scale: 15, more: "var(--g1)", less: "var(--cloud-line)", words: ["windier", "calmer"], dp: 0, unit: "km/h" },
+  gusts: { scale: 10, more: "var(--g1)", less: "var(--cloud-line)", words: ["windier", "calmer"], dp: 0, unit: "mph" },
   tempMax: { scale: 3, more: "rgb(240,138,60)", less: "rgb(76,143,208)", words: ["warmer", "colder"], dp: 1, unit: "°C" },
   tempMin: { scale: 3, more: "rgb(240,138,60)", less: "rgb(76,143,208)", words: ["warmer", "colder"], dp: 1, unit: "°C" },
 };

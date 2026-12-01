@@ -7,7 +7,7 @@ export const SPREAD = {
   tempMin: [2, 4],
   rain: [3, 8],
   snow: [1, 3],
-  gusts: [15, 30],
+  gusts: [10, 20],
   sunshine: [2, 4],
   cloud: [25, 50],
 };

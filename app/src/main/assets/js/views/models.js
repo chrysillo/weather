@@ -20,13 +20,13 @@ export function modelsView(days, selected) {
     ${chart({ key: "tempMin", title: "Low", unit: "°C", lo, hi, ticks: tTicks, spread: (d) => spreadLevel(d.tempMin, "tempMin") })}
     ${chart({ key: "rain", title: "Rain", unit: "mm", lo: 0, hi: rainHi, ticks: [0, rainHi / 2, rainHi], thresholds: [[LIMITS.heavyRain, "heavy", "var(--r3)"]], spread: (d) => spreadLevel(d.rain, "rain") })}
     ${days.some(hasSnow) ? chart({ key: "snow", title: "Snow", unit: "cm", lo: 0, hi: snowAxis(days), ticks: [0], spread: (d) => spreadLevel(d.snow, "snow") }) : ""}
-    ${chart({ key: "gusts", title: "Gusts", unit: "km/h", lo: 0, hi: gustHi, ticks: [0, gustHi / 2, gustHi], thresholds: [[LIMITS.gustStrong, "strong", "var(--g1)"], [LIMITS.gustGale, "gale", "var(--g2)"]], spread: (d) => spreadLevel(d.gusts, "gusts") })}
+    ${chart({ key: "gusts", title: "Gusts", unit: "mph", lo: 0, hi: gustHi, ticks: [0, gustHi / 2, gustHi], thresholds: [[LIMITS.gustStrong, "strong", "var(--g1)"], [LIMITS.gustGale, "gale", "var(--g2)"]], spread: (d) => spreadLevel(d.gusts, "gusts") })}
     ${chart({ key: "cloud", title: "Cloud", unit: "% daytime mean", lo: 0, hi: AXES.cloud, ticks: [0, AXES.cloud / 2, AXES.cloud], spread: (d) => spreadLevel(d.cloud, "cloud") })}
     <div class="legend"><span><i class="sq" style="background:var(--a1)"></i>some disagreement</span><span><i class="sq" style="background:var(--a2)"></i>models split</span><span>band = lowest to highest model</span></div>
     <section class="sec rule"><div class="sech"><span class="lbl">Weather type by model</span><span>ring = furthest out on rain</span></div>${modelTypeGrid(days)}</section>
     <section class="sec rule"><div class="sech"><span class="lbl">Weather events by model</span><span>shaded = most models agree</span></div>${eventGrid(days, selected)}</section>
     <section class="sec rule"><div class="sech"><span class="lbl">Who differs · rain mm</span></div>${diffGrid(days, "rain", selected)}</section>
-    <section class="sec"><div class="sech"><span class="lbl">Who differs · gusts km/h</span></div>${diffGrid(days, "gusts", selected)}</section>
+    <section class="sec"><div class="sech"><span class="lbl">Who differs · gusts mph</span></div>${diffGrid(days, "gusts", selected)}</section>
     <section class="sec"><div class="sech"><span class="lbl">Who differs · high °C</span></div>${diffGrid(days, "tempMax", selected)}</section>
     <section class="sec"><div class="sech"><span class="lbl">Who differs · low °C</span></div>${diffGrid(days, "tempMin", selected)}</section>`;
 }

@@ -2,7 +2,7 @@
 // Stacked chart lanes sharing one day axis. "range" mode draws the lowest-to-highest model band with a line at the average;
 // "models" mode draws one dot per model, each model in a fixed slot of the day column.
 import { AXES, LIMITS, MODELS } from "../../config/constants.js";
-import { AGREE_COLORS, agreeLevel, dayRainLevel, gustAxis, gustColor, hasSnow, rainAxis, rainColor, snowAxis, sunAxis, tempColor } from "../scales.js";
+import { dayRainLevel, gustAxis, gustColor, hasSnow, rainAxis, rainColor, snowAxis, sunAxis, tempColor } from "../scales.js";
 import { weatherIcon, dayIcon } from "../weatherIcons.js";
 import { weekday } from "../format.js";
 import { esc } from "../dom.js";
@@ -14,8 +14,8 @@ import { weekTempRange } from "./weekColumns.js";
 
 export const W = 332; // drawing width; the SVG scales to the screen
 const LEFT = 26, GAP = 30;
-/** Week chart layout: room for weekday and icon above, agreement strip below. */
-const WEEK_TOP = 46, WEEK_FOOT = 30;
+/** Week chart layout: room for weekday and icon above. */
+const WEEK_TOP = 46, WEEK_FOOT = 6;
 const SLOT = 3.4; // spacing of model dots within a day column
 const MARK_SHARE = 0.55; // range marks and bars take this share of a day column's width
 
@@ -86,10 +86,6 @@ const tempSpan = (x, y, lo, hi, w, i) => lo == null || hi == null ? "" :
 const bar = (/** @type {number} */ x, /** @type {(v: number) => number} */ y, /** @type {number|null} */ v, /** @type {string} */ color, w = 14) =>
   v == null ? "" : `<rect x="${x - w / 2}" y="${y(v)}" width="${w}" height="${Math.max(0, y(0) - y(v))}" rx="2" fill="${color}"/>`;
 
-/** Agreement strip under each day: three segments, or a dashed faint strip when too few models. @param {number} x @param {number} y @param {number} level */
-const agreeStrip = (x, y, level) => [0, 1, 2].map((k) =>
-  `<rect x="${x - 8 + k * 5.5}" y="${y}" width="4.5" height="3" rx="1" fill="${level >= 0 && k < 3 - level ? AGREE_COLORS[level] : "var(--faint)"}"/>`).join("");
-
 /** Week trends: temperature, rain, snow (only when forecast), gusts, cloud and sunshine. @param {DaySummary[]} days @param {"range"|"models"} mode @param {number} selected */
 export function weekLanes(days, mode, selected) {
   const models = mode === "models", { lo, hi } = weekTempRange(days);
@@ -110,7 +106,7 @@ export function weekLanes(days, mode, selected) {
       draw: (y, x) => days.map((d, i) => models ? modelDots(x(i), y, d.rain) : bar(x(i), y, d.rain.avg, rainColor(dayRainLevel(d.rain.avg)), mw)).join("") },
     ...(days.some(hasSnow) ? [/** @type {Lane} */ ({ title: "Snow", unit: "cm per day", height: 30, lo: 0, hi: snowHi, ticks: [0, snowHi],
       draw: (y, x) => days.map((d, i) => !hasSnow(d) ? "" : models ? modelDots(x(i), y, d.snow) : bar(x(i), y, d.snow.avg, "var(--snow)", mw)).join("") })] : []),
-    { title: "Gusts", unit: "km/h, strongest", height: 66, lo: 0, hi: gustHi, ticks: [0, gustHi / 3, (gustHi * 2) / 3, gustHi],
+    { title: "Gusts", unit: "mph, strongest", height: 66, lo: 0, hi: gustHi, ticks: [0, gustHi / 3, (gustHi * 2) / 3, gustHi],
       thresholds: [[LIMITS.gustStrong, "strong", "var(--g1)"], [LIMITS.gustGale, "gale", "var(--g2)"]],
       draw: (y, x) => days.map((d, i) => models ? modelDots(x(i), y, d.gusts) : bar(x(i), y, d.gusts.avg, gustColor(d.gusts.avg), mw)).join("") },
     { title: "Cloud", unit: "% daytime mean", height: 40, lo: 0, hi: AXES.cloud, ticks: [0, AXES.cloud], draw: models ? cloudLines : cloudRange },
@@ -120,7 +116,6 @@ export function weekLanes(days, mode, selected) {
   return laneChart(days, lanes, {
     selected, top: WEEK_TOP, footHeight: WEEK_FOOT, label: "Week trends for temperature, rain, gusts, cloud and sunshine",
     head: (x) => days.map((d, i) => `<text class="b" x="${x(i)}" y="9" text-anchor="middle">${weekday(d.date)}</text><g transform="translate(${x(i) - 9} 13)">${weatherIcon(dayIcon(d), 18)}</g>`).join(""),
-    foot: (x, y0) => `<text x="0" y="${y0 + 24}" class="u">agree</text>` + days.map((d, i) => agreeStrip(x(i), y0 + 18, agreeLevel(d))).join(""),
   });
 }
 

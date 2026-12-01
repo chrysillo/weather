@@ -28,7 +28,7 @@ export const PRESET_CITIES = [
 export const PRESET_VERSION = 2;
 
 /** Saved forecast key prefix. Bump the version when the forecast shape changes; entries under older versions are deleted. */
-const FORECAST_PREFIX = "forecast:v4:";
+const FORECAST_PREFIX = "forecast:v5:";
 
 export const STORAGE_KEYS = {
   cities: "cities",
@@ -52,8 +52,8 @@ export const DAY_PARTS = /** @type {const} */ ([
 
 /** Thresholds for warnings, icons and colour scales. */
 export const LIMITS = {
-  gustStrong: 55, // km/h
-  gustGale: 75,
+  gustStrong: 34, // mph
+  gustGale: 47,
   heavyRain: 15, // mm/day
   snow: 0.5, // cm/day
   frost: 0, // °C
@@ -77,7 +77,7 @@ export const AXES = {
   rainDay: 25, // mm, day panel scale
   rainStep: 10, // mm, chart axes round up to this
   snow: 2, // cm
-  gusts: 90, // km/h
+  gusts: 60, // mph
   sunshine: 8, // h; grows to the week's longest day
   cloud: 100, // %
 };

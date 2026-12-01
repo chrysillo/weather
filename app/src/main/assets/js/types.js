@@ -13,7 +13,7 @@
 // ---- App shapes ----
 
 /** Normalised forecast used by every view, whatever the provider. Dates are "YYYY-MM-DD", hours "YYYY-MM-DDTHH:00", UK local time.
- * Units: °C, mm, cm (snow), km/h, % (cloud), hours (sunshine), hPa, J/kg (CAPE), km (visibility); weather codes are WMO 4677.
+ * Units: °C, mm, cm (snow), mph (gusts), % (cloud), hours (sunshine), hPa, J/kg (CAPE), km (visibility); weather codes are WMO 4677.
  * @typedef {{ days: string[], hours: string[], daily: Record<DailyKey, ModelSeries>, hourly: Record<HourlyKey, ModelSeries> }} Forecast */
 
 /** @typedef {{ name: string, admin1?: string, latitude: number, longitude: number, here?: boolean }} Place */

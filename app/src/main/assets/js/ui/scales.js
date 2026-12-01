@@ -44,16 +44,6 @@ export function spreadLevel(s, key) {
   const gap = s.max - s.min;
   return gap >= t[1] ? 2 : gap >= t[0] ? 1 : 0;
 }
-/** Measures that make up a day's agreement, in the order they're named. */
-export const AGREE_MEASURES = /** @type {const} */ (["rain", "snow", "gusts", "tempMax", "tempMin"]);
-/** Worst disagreement across the day's measures; -1 when too few models cover the day. Snow only counts once it's forecast.
- * @param {DaySummary} d */
-export function agreeLevel(d) {
-  if (d.present.length < LIMITS.minModels) return -1;
-  return Math.max(0, ...AGREE_MEASURES.map((k) => (k === "snow" && !hasSnow(d) ? 0 : spreadLevel(d[k], k))));
-}
-/** Colour per agreement level, indexed by level (0 agree, 1 some, 2 split). */
-export const AGREE_COLORS = ["var(--ink)", "var(--a1)", "var(--a2)"];
 
 /** Snow worth showing: some model reaches the snow threshold. @param {DaySummary} d */
 export const hasSnow = (d) => (d.snow.max ?? 0) >= LIMITS.snow;
@@ -66,7 +56,7 @@ const weekMax = (days, pick) => Math.max(0, ...days.map((d) => pick(d) ?? 0));
 export const rainAxis = (days) => Math.max(AXES.rainStep, Math.ceil(weekMax(days, (d) => d.rain.max) / AXES.rainStep) * AXES.rainStep);
 /** @param {DaySummary[]} days */
 export const snowAxis = (days) => Math.max(AXES.snow, Math.ceil(weekMax(days, (d) => d.snow.max)));
-/** Gust axis in steps of 30 so the ticks stay round. @param {DaySummary[]} days */
-export const gustAxis = (days) => Math.max(AXES.gusts, Math.ceil(weekMax(days, (d) => d.gusts.max) / 30) * 30);
+/** Gust axis in steps of 20 so the ticks stay round. @param {DaySummary[]} days */
+export const gustAxis = (days) => Math.max(AXES.gusts, Math.ceil(weekMax(days, (d) => d.gusts.max) / 20) * 20);
 /** Sunshine axis: at least AXES.sunshine, longer on long summer days. @param {DaySummary[]} days */
 export const sunAxis = (days) => Math.max(AXES.sunshine, Math.ceil(weekMax(days, (d) => d.sunshine.max)));

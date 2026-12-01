@@ -36,7 +36,7 @@ export function dayPanel(d, sunMax = AXES.sunshine) {
   const rows = [
     row(lineIcon("drop", 16, "var(--r2)"), "Rain", mm(d.rain.avg), "mm", scaleBar(d.rain.avg, rainMax, rainZones(rainMax), "var(--r2)")),
     hasSnow(d) ? row(lineIcon("flake", 16, "var(--snow)"), "Snow", num(d.snow.avg, 1), "cm", scaleBar(d.snow.avg, snowMax, [], "var(--snow)")) : "",
-    row(lineIcon("wind", 16, gustColor(d.gusts.avg)), "Gusts", round(d.gusts.avg), "km/h", scaleBar(d.gusts.avg, gustMax, gustZones(gustMax), gustColor(d.gusts.avg))),
+    row(lineIcon("wind", 16, gustColor(d.gusts.avg)), "Gusts", round(d.gusts.avg), "mph", scaleBar(d.gusts.avg, gustMax, gustZones(gustMax), gustColor(d.gusts.avg))),
     row(lineIcon("sun", 16, "var(--sun)"), "Sun", num(d.sunshine.avg, 1), "h", scaleBar(d.sunshine.avg, sunMax, [], "var(--sun)")),
     row(lineIcon("cloud", 16, "var(--cloud-line)"), "Cloud", round(d.cloud.avg), "% day", scaleBar(d.cloud.avg, AXES.cloud, [], "var(--cloud-dark)")),
   ];
