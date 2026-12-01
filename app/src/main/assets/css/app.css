@@ -105,15 +105,15 @@ main{padding:4px 14px 96px}
 .scale .tick{top:-2px;bottom:-2px;width:1.5px;margin-left:-.75px;border-radius:1px;background:var(--soft);opacity:.6}
 .scale .fill{left:0;top:1px;bottom:1px;border-radius:3px}
 
-/* through the day */
-.ttd{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1px solid var(--rule);border-radius:14px;overflow:hidden}
-.ttd>div{display:grid;justify-items:center;gap:3px;padding:8px 6px 7px;min-width:0}
-.ttd>div+div{border-left:1px solid var(--rule)}
-.ttd .pl{font-weight:700;font-size:11.5px}.ttd .hr{font-size:10.5px;color:var(--soft)}
-.ttd .rv{font-weight:700;font-size:11.5px}
-.ttd .hb{display:flex;align-items:flex-end;gap:1px;height:24px;width:100%;margin-top:3px}
-.ttd .hb i{flex:1;border-radius:1px 1px 0 0}
-.ttd .gs{display:flex;gap:1px;width:100%;height:5px}.ttd .gs i{flex:1}
+/* through the day: one chart of the day's hours */
+.ttd{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:20px 12px 8px}
+.ttd .hb{position:relative;display:flex;align-items:flex-end;gap:2px;height:72px;border-bottom:1px solid var(--rule);background:linear-gradient(var(--rule),var(--rule)) 0 0/100% 1px no-repeat}
+.ttd .hb i{flex:1;border-radius:2px 2px 0 0}
+.ttd .ymax{position:absolute;top:-13px;left:0;font-size:10px;color:var(--soft);line-height:1}
+.ttd .gs{display:flex;gap:2px;height:6px;margin-top:3px}.ttd .gs i{flex:1;border-radius:1px}
+.ttd .hx{position:relative;height:14px;margin-top:4px;font-size:10.5px;color:var(--soft)}
+.ttd .hx span{position:absolute;top:0;transform:translateX(-50%)}
+.ttd .hx span:first-child{transform:none}.ttd .hx span:last-child{transform:translateX(-100%)}
 
 .link{margin-left:auto;display:flex;align-items:center;font-weight:600;font-size:12px;white-space:nowrap}
 
