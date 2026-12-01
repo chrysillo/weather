@@ -113,10 +113,12 @@ main{padding:4px 14px 96px}
 .ttd .hb i{flex:1;border-radius:2px 2px 0 0}
 .ttd .hb .pk{margin-bottom:3px;font-weight:700;font-size:11.5px;color:var(--r2);white-space:nowrap;line-height:1}
 .ttd .hb .pk small{font-weight:600;font-size:10px;color:var(--soft)}
-.ttd .gs{position:relative;display:flex;gap:2px;height:6px;margin-top:3px}.ttd .gs i{flex:1;border-radius:1px}
-.ttd .gp{position:relative;height:20px;margin-top:4px}
-.ttd .gp .pk{top:0;line-height:0}
-.ttd .hx{position:relative;height:14px;margin-top:4px;font-size:10.5px;color:var(--soft)}
+.ttd .ln{font-size:11px;font-weight:600;color:var(--soft);margin:2px 0 -10px;position:relative;z-index:1}
+.ttd .ln small{font-weight:400;font-size:10px}
+.ttd .hb.gb{height:56px;margin-top:6px}
+.ttd .hb .pk .gch{box-shadow:0 0 0 2px var(--card)}
+.ttd .hb.gb .pk{line-height:0;margin-bottom:4px;transform:translate(-50%,0)}
+.ttd .hx{position:relative;height:14px;margin-top:6px;font-size:10.5px;color:var(--soft)}
 .ttd .hx span{position:absolute;top:0;transform:translateX(-50%)}
 .ttd .hx span:first-child{transform:none}.ttd .hx span:last-child{transform:translateX(-100%)}
 
@@ -180,7 +182,7 @@ main{padding:4px 14px 96px}
 
 /* Missing data: models that don't reach a day, hours with no values */
 .cov{margin-left:8px;padding:1px 6px;border-radius:8px;background:var(--faint);color:var(--soft);letter-spacing:0;text-transform:none;font-weight:500}
-.ttd .hb i.na,.ttd .gs i.na{background:repeating-linear-gradient(135deg,var(--faint) 0 2px,transparent 2px 4px);height:100%}
+.ttd .hb i.na{background:repeating-linear-gradient(135deg,var(--faint) 0 2px,transparent 2px 4px);height:100%}
 .empty{padding:32px 16px;text-align:center;color:var(--soft)}
 
 /* Loading and failure, before any forecast is saved for the place */

@@ -1,8 +1,9 @@
 // @ts-check
-// Through the day: one chart of the selected day's 24 hours. A weather icon every three hours along the top, each hour's
-// rain as a bar (the wettest hour labelled), each hour's gust on a strip under the bars (the strongest one as a chip just below it),
+// Through the day: one chart of the selected day's 24 hours. A weather icon every three hours along the top, then two lanes
+// of bars on the same hours: rain (the wettest hour labelled) and gusts coloured by strength (the strongest as a chip),
 // and the hours along the bottom as the x axis.
-import { gustColor, gustOpacity, rainColor, rateLevel } from "../scales.js";
+import { gustColor, rainColor, rateLevel } from "../scales.js";
+import { AXES } from "../../config/constants.js";
 import { weatherIcon, hoursIcon } from "../weatherIcons.js";
 import { gustChip } from "../glyphs.js";
 import { mm } from "../format.js";
@@ -31,7 +32,11 @@ export function throughDay(d) {
   const rainBar = (/** @type {HourSummary} */ h) => h.rain == null
     ? `<i class="na"></i>`
     : `<i style="height:${h.rain >= 0.05 ? height(h.rain) : 0}%;background:${rainColor(Math.max(1, rateLevel(h.rain)))}"></i>`;
-  const gustCell = (/** @type {HourSummary} */ h) => h.gust == null ? `<i class="na"></i>` : `<i style="background:${gustColor(h.gust)};opacity:${gustOpacity(h.gust)}"></i>`;
+  const gustMax = Math.max(AXES.gusts, ...d.hours.map((h) => h.gust ?? 0));
+  const gustHeight = (/** @type {number} */ v) => Math.max(4, (v / gustMax) * BAR_ROOM);
+  const gustBar = (/** @type {HourSummary} */ h) => h.gust == null
+    ? `<i class="na"></i>`
+    : `<i style="height:${gustHeight(h.gust)}%;background:${gustColor(h.gust)}"></i>`;
 
   const icons = [];
   for (let from = 0; from < n; from += STEP) {
@@ -41,15 +46,17 @@ export function throughDay(d) {
   const wetRain = wet >= 0 ? d.hours[wet].rain ?? 0 : 0;
   const rainPeak = wetRain >= 0.05
     ? `<span class="pk" style="left:${x(wet)}%;bottom:${height(wetRain)}%">${mm(wetRain)}<small> mm</small></span>` : "";
-  const gustPeak = windy >= 0 ? `<span class="pk" style="left:${x(windy)}%">${gustChip(d.hours[windy].gust)}</span>` : "";
+  const windyGust = windy >= 0 ? d.hours[windy].gust ?? 0 : 0;
+  const gustPeak = windy >= 0 ? `<span class="pk" style="left:${x(windy)}%;bottom:${gustHeight(windyGust)}%">${gustChip(windyGust)}</span>` : "";
   const ticks = TICKS.map((t) => `<span style="left:${(t / 24) * 100}%">${String(t).padStart(2, "0")}</span>`).join("");
 
-  return `<div class="sech"><span class="lbl">Through the day</span><span>rain each hour · gusts mph</span></div>
+  return `<div class="sech"><span class="lbl">Through the day</span></div>
     <div class="ttd" aria-hidden="true">
       <div class="wxr">${icons.join("")}</div>
+      <div class="ln">Rain <small>mm</small></div>
       <div class="hb">${d.hours.map(rainBar).join("")}${rainPeak}</div>
-      <div class="gs">${d.hours.map(gustCell).join("")}</div>
-      <div class="gp">${gustPeak}</div>
+      <div class="ln">Gusts <small>mph</small></div>
+      <div class="hb gb">${d.hours.map(gustBar).join("")}${gustPeak}</div>
       <div class="hx">${ticks}</div>
     </div>`;
 }
