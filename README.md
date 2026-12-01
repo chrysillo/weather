@@ -66,7 +66,7 @@ Everything is under `app/src/main/assets/js/`, ES modules with `// @ts-check` an
 | `glyphs.js` | Interface icons (also fills the `data-icon` placeholders in `index.html`), gust chips, coverage note, event chips, model legend |
 | `components/weekColumns.js` | The week bar |
 | `components/dayPanel.js` | Selected-day panel and the `scaleBar` average scale |
-| `components/throughDay.js` | Night / morning / afternoon / evening with hourly rain bars and a gust strip |
+| `components/throughDay.js` | One chart of the day: hourly rain bars, a gust strip, hours as the x axis |
 | `components/laneChart.js` | Stacked SVG lanes on one day axis (`weekLanes`), and per-model `smallMultiple` charts |
 | `components/numGrid.js` | Numbers grid: `valueGrid` (week values) and `diffGrid` (each model against the average) |
 | `components/modelTypeGrid.js` | Weather type for each model and day |
