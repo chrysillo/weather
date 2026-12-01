@@ -1,10 +1,10 @@
 // @ts-check
 // Through the day: one chart of the selected day's 24 hours. A weather icon every three hours along the top, then bars
 // from one shared baseline: rain rising above it (the wettest hour labelled) and gusts hanging below it, coloured by
-// strength (the strongest as a chip), and the hours along the bottom as the x axis. Faint dashes mark every six hours,
-// and run across the chart at the wettest hour and the strongest gust, level with their numbers.
+// strength (the strongest as a chip), and the hours along the bottom as the x axis. Faint dashes mark every six hours
+// and the strong and gale gust levels.
 import { gustColor, rainColor, rateLevel } from "../scales.js";
-import { AXES } from "../../config/constants.js";
+import { AXES, LIMITS } from "../../config/constants.js";
 import { weatherIcon, hoursIcon } from "../weatherIcons.js";
 import { gustChip } from "../glyphs.js";
 import { mm } from "../format.js";
@@ -51,16 +51,17 @@ export function throughDay(d) {
   const windyGust = windy >= 0 ? d.hours[windy].gust ?? 0 : 0;
   const gustPeak = windy >= 0 ? `<span class="pk" style="left:${x(windy)}%;top:${gustHeight(windyGust)}%">${gustChip(windyGust)}</span>` : "";
   const guides = TICKS.slice(1, -1).map((t) => `<b class="vg" style="left:${(t / 24) * 100}%"></b>`).join("");
-  const rainLine = rainPeak ? `<b class="hg" style="bottom:${height(wetRain)}%"></b>` : "";
-  const gustLine = gustPeak ? `<b class="hg" style="top:${gustHeight(windyGust)}%"></b>` : "";
+  // Strong and gale levels as dashes in their own colours, so a bar past one reads as past it without a label.
+  const levels = [LIMITS.gustStrong, LIMITS.gustGale]
+    .map((v) => `<b class="hg" style="top:${(v / gustMax) * GUST_ROOM}%;border-color:${gustColor(v)}"></b>`).join("");
   const ticks = TICKS.map((t) => `<span style="left:${(t / 24) * 100}%">${String(t).padStart(2, "0")}</span>`).join("");
 
   return `<div class="sech"><span class="lbl">Through the day</span></div>
     <div class="ttd" aria-hidden="true">
       <div class="wxr">${icons.join("")}</div>
       <div class="plot">${guides}
-        <div class="hb">${rainLine}${d.hours.map(rainBar).join("")}${rainPeak}</div>
-        <div class="hb gb">${gustLine}${d.hours.map(gustBar).join("")}${gustPeak}</div>
+        <div class="hb">${d.hours.map(rainBar).join("")}${rainPeak}</div>
+        <div class="hb gb">${levels}${d.hours.map(gustBar).join("")}${gustPeak}</div>
       </div>
       <div class="hx">${ticks}</div>
     </div>`;
