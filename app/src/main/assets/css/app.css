@@ -107,10 +107,16 @@ main{padding:4px 14px 96px}
 
 /* through the day: one chart of the day's hours */
 .ttd{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:10px 12px 8px}
-.ttd .wxr{position:relative;height:26px;margin-bottom:4px}
+.ttd .wxr{position:relative;height:26px}
 .ttd .wxr span,.ttd .pk{position:absolute;transform:translateX(-50%)}
-.ttd .hb{position:relative;display:flex;align-items:flex-end;gap:2px;height:76px;border-bottom:1px solid var(--rule)}
-.ttd .hb i{flex:1;border-radius:2px 2px 0 0}
+.ttd .plot{position:relative}
+.ttd .hb{position:relative;display:flex;align-items:flex-end;gap:2px;height:64px;border-bottom:1px solid var(--rule)}
+.ttd .hb i{flex:1;border-radius:2px 2px 0 0;position:relative;z-index:1}
+/* faint guides: every six hours down through both lanes to the axis, and the strong/gale gust levels */
+.ttd .vg{position:absolute;top:0;bottom:-12px;border-left:1px dashed var(--rule)}
+.ttd .hg{position:absolute;left:0;right:0;border-top:1px dashed;opacity:.55}
+.ttd .hb .pk{z-index:2}
+.ttd .hb:not(.gb) .pk{background:var(--card);padding:0 3px;border-radius:3px}
 .ttd .hb .pk{margin-bottom:3px;font-weight:700;font-size:11.5px;color:var(--r2);white-space:nowrap;line-height:1}
 .ttd .hb .pk small{font-weight:600;font-size:10px;color:var(--soft)}
 /* gusts hang down from the rain's baseline */
@@ -118,7 +124,7 @@ main{padding:4px 14px 96px}
 .ttd .hb.gb i{border-radius:0 0 2px 2px}
 .ttd .hb .pk .gch{box-shadow:0 0 0 2px var(--card)}
 .ttd .hb.gb .pk{line-height:0;margin-top:4px;transform:translate(-50%,0)}
-.ttd .hx{position:relative;height:14px;margin-top:16px;font-size:10.5px;color:var(--soft)}
+.ttd .hx{position:relative;height:14px;margin-top:14px;font-size:10.5px;color:var(--soft)}
 .ttd .hx span{position:absolute;top:0;transform:translateX(-50%)}
 .ttd .hx span:first-child{transform:none}.ttd .hx span:last-child{transform:translateX(-100%)}
 

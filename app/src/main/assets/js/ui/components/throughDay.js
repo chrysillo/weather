@@ -1,17 +1,19 @@
 // @ts-check
 // Through the day: one chart of the selected day's 24 hours. A weather icon every three hours along the top, then bars
 // from one shared baseline: rain rising above it (the wettest hour labelled) and gusts hanging below it, coloured by
-// strength (the strongest as a chip), and the hours along the bottom as the x axis.
+// strength (the strongest as a chip), and the hours along the bottom as the x axis. Faint dashes mark every six hours
+// and the strong and gale gust levels.
 import { gustColor, rainColor, rateLevel } from "../scales.js";
-import { AXES } from "../../config/constants.js";
+import { AXES, LIMITS } from "../../config/constants.js";
 import { weatherIcon, hoursIcon } from "../weatherIcons.js";
 import { gustChip } from "../glyphs.js";
 import { mm } from "../format.js";
 /** @typedef {import("../../types.js").DaySummary} DaySummary */
 /** @typedef {import("../../types.js").HourSummary} HourSummary */
 
-const BAR_FLOOR = 2; // mm/h: the bars' full height is at least this, so drizzle doesn't fill the chart
-const BAR_ROOM = 78; // % of the plot the tallest bar may use, leaving room for its label
+const BAR_FLOOR = 0.5; // mm/h: the rain bars' full height is at least this, so a trace of drizzle doesn't fill the chart
+const RAIN_ROOM = 80; // % of the rain lane the wettest hour may use, leaving room for its label
+const GUST_ROOM = 72; // % of the gust lane the strongest gust may use, leaving room for its chip
 const TICKS = [0, 6, 12, 18, 24];
 const STEP = 3; // hours per icon
 const NIGHT = (/** @type {number} */ h) => h < 6 || h >= 18;
@@ -28,12 +30,12 @@ export function throughDay(d) {
   const n = d.hours.length || 24;
   const x = (/** @type {number} */ h) => ((h + 0.5) / n) * 100; // centre of hour h, % of the width
   const max = Math.max(BAR_FLOOR, ...d.hours.map((h) => h.rain ?? 0));
-  const height = (/** @type {number} */ v) => Math.max(4, (v / max) * BAR_ROOM);
+  const height = (/** @type {number} */ v) => Math.max(4, (v / max) * RAIN_ROOM);
   const rainBar = (/** @type {HourSummary} */ h) => h.rain == null
     ? `<i class="na"></i>`
     : `<i style="height:${h.rain >= 0.05 ? height(h.rain) : 0}%;background:${rainColor(Math.max(1, rateLevel(h.rain)))}"></i>`;
   const gustMax = Math.max(AXES.gusts, ...d.hours.map((h) => h.gust ?? 0));
-  const gustHeight = (/** @type {number} */ v) => Math.max(4, (v / gustMax) * BAR_ROOM);
+  const gustHeight = (/** @type {number} */ v) => Math.max(4, (v / gustMax) * GUST_ROOM);
   const gustBar = (/** @type {HourSummary} */ h) => h.gust == null
     ? `<i class="na"></i>`
     : `<i style="height:${gustHeight(h.gust)}%;background:${gustColor(h.gust)}"></i>`;
@@ -48,13 +50,19 @@ export function throughDay(d) {
     ? `<span class="pk" style="left:${x(wet)}%;bottom:${height(wetRain)}%">${mm(wetRain)}<small> mm</small></span>` : "";
   const windyGust = windy >= 0 ? d.hours[windy].gust ?? 0 : 0;
   const gustPeak = windy >= 0 ? `<span class="pk" style="left:${x(windy)}%;top:${gustHeight(windyGust)}%">${gustChip(windyGust)}</span>` : "";
+  const guides = TICKS.slice(1, -1).map((t) => `<b class="vg" style="left:${(t / 24) * 100}%"></b>`).join("");
+  // Strong and gale levels as dashes in their own colours, so a bar past one reads as past it without a label.
+  const levels = [LIMITS.gustStrong, LIMITS.gustGale]
+    .map((v) => `<b class="hg" style="top:${(v / gustMax) * GUST_ROOM}%;border-color:${gustColor(v)}"></b>`).join("");
   const ticks = TICKS.map((t) => `<span style="left:${(t / 24) * 100}%">${String(t).padStart(2, "0")}</span>`).join("");
 
   return `<div class="sech"><span class="lbl">Through the day</span></div>
     <div class="ttd" aria-hidden="true">
       <div class="wxr">${icons.join("")}</div>
-      <div class="hb">${d.hours.map(rainBar).join("")}${rainPeak}</div>
-      <div class="hb gb">${d.hours.map(gustBar).join("")}${gustPeak}</div>
+      <div class="plot">${guides}
+        <div class="hb">${d.hours.map(rainBar).join("")}${rainPeak}</div>
+        <div class="hb gb">${levels}${d.hours.map(gustBar).join("")}${gustPeak}</div>
+      </div>
       <div class="hx">${ticks}</div>
     </div>`;
 }
