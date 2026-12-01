@@ -1,6 +1,7 @@
 // @ts-check
 // Through the day: one chart of the selected day's 24 hours. A weather icon every three hours along the top, then bars
-// from one shared baseline: rain rising above it (the wettest hour labelled) and gusts hanging below it, coloured by
+// from one shared baseline: above it rain in wet hours (the wettest labelled) and sun in dry daylight hours (taller the
+// clearer the sky, since there is no hourly sunshine), and gusts hanging below it, coloured by
 // strength (the strongest as a chip), and the hours along the bottom as the x axis. Faint dashes mark every six hours
 // and the gale gust level.
 import { gustColor, rainColor, rateLevel } from "../scales.js";
@@ -17,6 +18,18 @@ const GUST_PX = 46; // px of the gust lane at the top of its scale (AXES.gusts, 
 const CHIP_PX = 26; // px under the strongest gust bar for its chip
 const TICKS = [0, 6, 12, 18, 24];
 const STEP = 3; // hours per icon
+const UK_LAT = 54; // daylight is worked out for the middle of the UK; a few minutes out at the ends is fine for hour bars
+const NOON_UTC = 12.15; // solar noon around 2°W, in UTC hours
+
+/** Sunrise and sunset in UK local hours for a "YYYY-MM-DD" date. @param {string} date @returns {[number, number]} */
+export function daylight(date) {
+  const [y, m, d] = date.split("-").map(Number);
+  const dayOfYear = (Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 0)) / 864e5;
+  const decl = (23.44 * Math.PI / 180) * Math.sin((2 * Math.PI * (284 + dayOfYear)) / 365);
+  const half = (Math.acos(Math.max(-1, Math.min(1, -Math.tan((UK_LAT * Math.PI) / 180) * Math.tan(decl)))) * 180) / Math.PI / 15;
+  const offset = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "numeric", hourCycle: "h23" }).format(Date.UTC(y, m - 1, d, 12))) - 12;
+  return [NOON_UTC + offset - half, NOON_UTC + offset + half];
+}
 const NIGHT = (/** @type {number} */ h) => h < 6 || h >= 18;
 
 /** Index of the largest value, or -1 when there is none. @param {(number|null)[]} vs @returns {number} */
@@ -32,9 +45,15 @@ export function throughDay(d) {
   const x = (/** @type {number} */ h) => ((h + 0.5) / n) * 100; // centre of hour h, % of the width
   const max = Math.max(BAR_FLOOR, ...d.hours.map((h) => h.rain ?? 0));
   const height = (/** @type {number} */ v) => Math.max(4, (v / max) * RAIN_ROOM);
-  const rainBar = (/** @type {HourSummary} */ h) => h.rain == null
-    ? `<i class="na"></i>`
-    : `<i style="height:${h.rain >= 0.05 ? height(h.rain) : 0}%;background:${rainColor(Math.max(1, rateLevel(h.rain)))}"></i>`;
+  const [rise, set] = daylight(d.date);
+  /** Share of hour i in daylight, 0-1. @param {number} i */
+  const lit = (i) => Math.max(0, Math.min(i + 1, set) - Math.max(i, rise));
+  const skyBar = (/** @type {HourSummary} */ h, /** @type {number} */ i) => {
+    if (h.rain != null && h.rain >= 0.05) return `<i style="height:${height(h.rain)}%;background:${rainColor(Math.max(1, rateLevel(h.rain)))}"></i>`;
+    if (h.rain == null && h.cloud == null) return `<i class="na"></i>`;
+    const sun = h.cloud == null ? 0 : lit(i) * (1 - h.cloud / 100);
+    return sun >= 0.05 ? `<i class="sun" style="height:${sun * RAIN_ROOM}%"></i>` : `<i></i>`;
+  };
   const gustMax = Math.max(AXES.gusts, ...d.hours.map((h) => h.gust ?? 0));
   // Gusts keep one fixed scale so days compare, but the lane ends just under what it draws, so a calm day has no empty band.
   const gustPx = (/** @type {number} */ v) => Math.max(3, Math.round((v / gustMax) * GUST_PX));
@@ -63,7 +82,7 @@ export function throughDay(d) {
     <div class="ttd" aria-hidden="true">
       <div class="wxr">${icons.join("")}</div>
       <div class="plot">${guides}
-        <div class="hb">${d.hours.map(rainBar).join("")}${rainPeak}</div>
+        <div class="hb">${d.hours.map(skyBar).join("")}${rainPeak}</div>
         <div class="hb gb" style="height:${gustLane}px">${levels}${d.hours.map(gustBar).join("")}${gustPeak}</div>
       </div>
       <div class="hx">${ticks}</div>
