@@ -1,39 +1,19 @@
 // @ts-check
 // Shared type definitions (JSDoc). Imported for types only.
 
-/** @typedef {"ukmo_seamless"|"ecmwf_ifs025"|"gfs_seamless"|"icon_seamless"|"meteofrance_seamless"} ModelId */
+/** The app's own model ids; each provider maps them to its service's names. @typedef {"metoffice"|"ecmwf"|"gfs"|"icon"|"meteofrance"} ModelId */
 
 /** @typedef {{ id: ModelId, name: string, short: string, color: string }} Model */
 
 /** @typedef {"tempMax"|"tempMin"|"rain"|"snow"|"gusts"|"weatherCode"|"sunshine"} DailyKey */
-/** @typedef {"rain"|"cloud"|"gusts"|"pressure"|"cape"|"visibility"} HourlyKey */
-
-/**
- * One variable as requested from Open-Meteo.
- * @template K
- * @typedef {{ key: K, api: string, convert?: (v: number) => number }} VariableDef
- */
+/** @typedef {"rain"|"cloud"|"gusts"|"pressure"|"cape"|"visibility"|"snow"|"weatherCode"} HourlyKey */
 
 /** Values per model; only models that returned data are present. @typedef {Partial<Record<ModelId, (number|null)[]>>} ModelSeries */
 
-// ---- Open-Meteo raw responses ----
-
-/**
- * GET geocoding-api.open-meteo.com/v1/search
- * @typedef {{ id: number, name: string, latitude: number, longitude: number, country_code?: string, admin1?: string, admin2?: string, timezone?: string, population?: number }} GeoResult
- * @typedef {{ results?: GeoResult[], generationtime_ms?: number }} GeoResponse
- */
-
-/**
- * GET api.open-meteo.com/v1/forecast with several models.
- * Keys look like "<variable>_<model>", e.g. "temperature_2m_max_ukmo_seamless".
- * @typedef {{ time: string[] } & Record<string, (number|null)[]>} RawBlock
- * @typedef {{ latitude: number, longitude: number, timezone: string, daily: RawBlock, hourly: RawBlock, error?: boolean, reason?: string }} ForecastResponse
- */
-
 // ---- App shapes ----
 
-/** Normalised forecast used by every view. Dates are "YYYY-MM-DD", hours "YYYY-MM-DDTHH:00".
+/** Normalised forecast used by every view, whatever the provider. Dates are "YYYY-MM-DD", hours "YYYY-MM-DDTHH:00", UK local time.
+ * Units: °C, mm, cm (snow), km/h, % (cloud), hours (sunshine), hPa, J/kg (CAPE), km (visibility); weather codes are WMO 4677.
  * @typedef {{ days: string[], hours: string[], daily: Record<DailyKey, ModelSeries>, hourly: Record<HourlyKey, ModelSeries> }} Forecast */
 
 /** @typedef {{ name: string, admin1?: string, latitude: number, longitude: number, here?: boolean }} Place */
@@ -44,15 +24,21 @@
  * @typedef {{ avg: number|null, min: number|null, max: number|null, models: Partial<Record<ModelId, number|null>>, outlier: ModelId|null }} Stat */
 
 /** @typedef {"thunder"|"gale"|"gust"|"rain"|"snow"|"frost"|"fog"|"storm"} EventKey */
-/** Notable weather on a day and the models that predict it. @typedef {{ key: EventKey, models: ModelId[] }} DayEvent */
+/** Notable weather on a day, the models that predict it, and how many models supplied the data to judge it.
+ * @typedef {{ key: EventKey, models: ModelId[], of: number }} DayEvent */
 
-/** Model-average hourly values plus the spread across models. "wet" counts models with rain that hour.
- * @typedef {{ t: string, rain: number, rainMin: number, rainMax: number, wet: number, cloud: number, gust: number, gustMin: number, gustMax: number }} HourSummary */
+/** Weather-code votes in an hour: how many models had a code, and how many of those called each kind.
+ * @typedef {{ n: number, snow: number, drizzle: number, showers: number }} CodeVotes */
+
+/** Model-average hourly values plus the spread across models; null where no model has data. "wet" counts models with rain that hour.
+ * @typedef {{ t: string, rain: number|null, rainMin: number|null, rainMax: number|null, wet: number, cloud: number|null,
+ *   gust: number|null, gustMin: number|null, gustMax: number|null, snow: number|null, codes: CodeVotes }} HourSummary */
 
 /** @typedef {{ label: string, from: number, to: number, cloud: number|null, rain: number|null, gust: number|null, hours: HourSummary[] }} PartSummary */
 
 /** Everything the screens show for one day, derived from the normalised forecast.
+ * "present" lists the models with any daily data that day; cloud is the daytime mean.
  * @typedef {{ date: string, tempMax: Stat, tempMin: Stat, rain: Stat, snow: Stat, gusts: Stat, sunshine: Stat, cloud: Stat,
- *   code: Partial<Record<ModelId, number|null>>, dayCloud: number|null, parts: PartSummary[], hours: HourSummary[], events: DayEvent[] }} DaySummary */
+ *   code: Partial<Record<ModelId, number|null>>, present: ModelId[], parts: PartSummary[], hours: HourSummary[], events: DayEvent[] }} DaySummary */
 
 export {};

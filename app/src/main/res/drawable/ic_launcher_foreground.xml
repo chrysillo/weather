@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app's partly sunny weather icon (partSun in assets/js/ui/weatherIcons.js), drawn on its 24-unit grid. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="22.8" android:translateY="22.8" android:scaleX="2.6" android:scaleY="2.6">
+        <path android:strokeColor="@color/icon_sun" android:strokeWidth="1.6" android:strokeLineCap="round" android:pathData="M13.60,8.40L15.30,8.40M12.14,11.94L13.34,13.14M8.60,13.40L8.60,15.10M5.06,11.94L3.86,13.14M3.60,8.40L1.90,8.40M5.06,4.86L3.86,3.66M8.60,3.40L8.60,1.70M12.14,4.86L13.34,3.66"/>
+        <path android:fillColor="@color/icon_sun" android:pathData="M5.199999999999999,8.4a3.4,3.4 0,1 0,6.8,0a3.4,3.4 0,1 0,-6.8,0z"/>
+        <group android:translateX="3.2" android:translateY="3.6" android:scaleX="0.86" android:scaleY="0.86">
+            <path android:fillColor="@color/icon_cloud" android:pathData="M7,19a4.5,4.5 0,0 1,-0.6,-8.96A6,6 0,0 1,17.8,9.2 4.9,4.9 0,0 1,17.2,19z"/>
+        </group>
+    </group>
+</vector>

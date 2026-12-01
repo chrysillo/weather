@@ -1,6 +1,7 @@
 // @ts-check
-import { DEFAULT_CITY, STORAGE_KEYS } from "../config/constants.js";
-import { load, save } from "../data/storage.js";
+import { DEFAULT_CITY, PRESET_CITIES, PRESET_VERSION, STORAGE_KEYS } from "../config/constants.js";
+import { load, save } from "./storage.js";
+/** @typedef {import("./storage.js").KeyValueStore} KeyValueStore */
 /** @typedef {import("../types.js").Place} Place */
 
 /** Stable id for a place (2 decimal places ≈ 1 km). @param {Place} p */
@@ -8,18 +9,30 @@ export const placeKey = (p) => `${p.latitude.toFixed(2)},${p.longitude.toFixed(2
 /** @param {Place} p */
 export const placeLabel = (p) => (p.admin1 ? `${p.name}, ${p.admin1}` : p.name);
 
+/** A saved place has a name and finite coordinates. @param {unknown} v @returns {v is Place} */
+export const isPlace = (v) => {
+  const p = /** @type {any} */ (v);
+  return typeof p?.name === "string" && Number.isFinite(p.latitude) && Number.isFinite(p.longitude);
+};
+
 /** Saved cities and which one opens by default. Persists every change. */
 export class CityStore {
-  constructor() {
+  /** @param {KeyValueStore|null} [store] defaults to localStorage */
+  constructor(store) {
+    this.store = store;
     /** @type {Place[]} */
-    this.list = load(STORAGE_KEYS.cities, []);
+    this.list = load(STORAGE_KEYS.cities, /** @type {unknown[]} */ ([]), Array.isArray, store).filter(isPlace);
     if (!this.list.length) this.list = [DEFAULT_CITY];
+    if (load(STORAGE_KEYS.presets, 0, Number.isInteger, store) < PRESET_VERSION) {
+      for (const p of PRESET_CITIES) if (!this.find(placeKey(p))) this.list.push(p);
+      save(STORAGE_KEYS.presets, PRESET_VERSION, store);
+    }
     /** @type {string} */
-    this.defaultKey = load(STORAGE_KEYS.defaultCity, "");
+    this.defaultKey = load(STORAGE_KEYS.defaultCity, "", (v) => typeof v === "string", store);
     if (!this.find(this.defaultKey)) this.defaultKey = placeKey(this.list[0]);
     this.persist();
   }
-  persist() { save(STORAGE_KEYS.cities, this.list); save(STORAGE_KEYS.defaultCity, this.defaultKey); }
+  persist() { save(STORAGE_KEYS.cities, this.list, this.store); save(STORAGE_KEYS.defaultCity, this.defaultKey, this.store); }
   /** @param {string} key */ find(key) { return this.list.find((c) => placeKey(c) === key); }
   get defaultCity() { return /** @type {Place} */ (this.find(this.defaultKey)); }
   /** @param {Place} p */ isDefault(p) { return placeKey(p) === this.defaultKey; }

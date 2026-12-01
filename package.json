@@ -1,0 +1,14 @@
+{
+  "name": "uk-weather-web",
+  "private": true,
+  "description": "Type check and tests for the WebView code in app/src/main/assets. Not part of the app build.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p jsconfig.json",
+    "test": "node --test app/src/test/js/*.test.js",
+    "check": "npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
+}

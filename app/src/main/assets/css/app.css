@@ -31,12 +31,15 @@ svg{display:block;overflow:visible}
 .row{display:flex;gap:8px;align-items:center}.row>.grow{flex:1}
 
 /* header */
-header{position:sticky;top:0;z-index:3;background:var(--bg);padding:12px 14px 8px;border-bottom:1px solid transparent}
+header{background:var(--bg);padding:12px 14px 8px;border-bottom:1px solid transparent}
 .place{flex:0 1 auto;min-width:0;margin-right:auto;position:relative;display:flex;align-items:center}
 .place select{appearance:none;-webkit-appearance:none;background:none;border:0;padding:0 20px 0 0;font:500 21px/1.15 var(--serif);max-width:100%;text-overflow:ellipsis}
 .place::after{content:"";position:absolute;right:4px;top:50%;width:7px;height:7px;margin-top:-6px;border:solid var(--soft);border-width:0 1.6px 1.6px 0;transform:rotate(45deg);pointer-events:none}
 .place select option{background:var(--card);font:14px var(--sans)}
 button.icon{color:var(--soft);padding:6px;border-radius:8px}
+/* Icon button with the same frame and height as the text inputs next to it. */
+button.icon.boxed{display:grid;place-items:center;width:38px;height:38px;padding:0;flex:none;color:var(--ink);border:1px solid var(--rule);background:var(--card)}
+button.icon.boxed:disabled{opacity:.35}
 button.icon:focus-visible,.col:focus-visible,#tabs button:focus-visible,.sw button:focus-visible,.link:focus-visible{outline:2px solid var(--r2);outline-offset:1px}
 .status{font-size:11px;color:var(--soft);margin-top:1px}
 
@@ -48,10 +51,8 @@ main{padding:4px 14px 96px}
 .sech{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
 .sech>span:last-child:not(.lbl){font-size:10.5px;color:var(--soft);text-align:right}
 .legend{display:flex;flex-wrap:wrap;gap:3px 9px;font-size:10.5px;color:var(--soft);margin-top:6px}
-.legend.between{justify-content:space-between}
 .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px;vertical-align:-1px}
 .legend i.sq{border-radius:2px}
-.legend .pipkey{width:5px;height:5px;background:var(--r2);margin:0}
 
 /* bottom navigation: A's tab style, with the active marker on the top edge */
 #tabs{position:fixed;left:0;right:0;bottom:0;z-index:4;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-top:1px solid var(--rule);padding:0 4px 10px}
@@ -60,12 +61,9 @@ main{padding:4px 14px 96px}
 
 /* glyphs */
 .gch{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:18px;padding:0 5px;border-radius:9px;font-weight:700;font-size:11px;line-height:1}
-.agl{display:inline-flex;gap:1.5px}.agl i{width:5px;height:3px;border-radius:1px;background:var(--faint)}
-.pips{display:flex;gap:1.5px}.pips i{width:4px;height:4px;border-radius:50%;background:var(--faint);box-shadow:inset 0 0 0 .5px var(--rule)}.pips i.on{background:var(--r2);box-shadow:none}
-.evs{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.evs{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
 .ev{display:inline-flex;align-items:center;gap:5px;padding:3px 7px 3px 4px;border-radius:7px;border:1px solid var(--rule);font-size:11.5px;font-weight:600}
 .ev.hi{background:var(--warnbg);border-color:transparent;color:var(--warn)}
-.ev .tk{display:inline-flex;gap:1.5px}.ev .tk i{width:3px;height:10px;border-radius:1px;background:var(--rule)}
 
 /* week columns */
 .wk{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:8px}
@@ -84,15 +82,15 @@ main{padding:4px 14px 96px}
 .big{font:500 46px/1 var(--serif);letter-spacing:-.02em}
 .big small{font-size:24px;color:var(--soft)}
 .srows{margin-top:10px}
-.srow{display:grid;grid-template-columns:18px 44px 58px 1fr 20px;align-items:center;gap:7px;padding:6px 0;border-top:1px solid var(--rule)}
+.srow{display:grid;grid-template-columns:18px 44px 64px 1fr;align-items:center;gap:7px;padding:6px 0;border-top:1px solid var(--rule)}
 .srow .k{font-size:11.5px;color:var(--soft)}
-.srow .v{font-weight:700;font-size:13px;text-align:right}
-.srow .v small{font-weight:400;color:var(--soft);font-size:10.5px;margin-left:1px}
+.srow .v{font-weight:700;font-size:13px;text-align:left;white-space:nowrap}
+/* Rows read as a table: icon, label, value and unit, all left-aligned in fixed columns. */
+.srow .v small{font-weight:400;color:var(--soft);font-size:10.5px;margin-left:2px}
 .scale{position:relative;height:8px;border-radius:4px;background:var(--faint)}
 .scale i{position:absolute;top:0;bottom:0}
 .scale .zone{opacity:.28}
-.scale .band{top:1px;bottom:1px;border-radius:3px;opacity:.55}
-.scale .avg{width:3px;top:-3px;bottom:-3px;border-radius:2px;background:var(--ink)}
+.scale .fill{left:0;top:1px;bottom:1px;border-radius:3px}
 
 /* through the day */
 .ttd{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1px solid var(--rule);border-radius:14px;overflow:hidden}
@@ -104,8 +102,6 @@ main{padding:4px 14px 96px}
 .ttd .hb i{flex:1;border-radius:1px 1px 0 0}
 .ttd .gs{display:flex;gap:1px;width:100%;height:5px}.ttd .gs i{flex:1}
 
-.msum{display:flex;align-items:center;gap:10px;margin-top:16px;padding-top:10px;border-top:1px solid var(--rule)}
-.msum .t{font-size:11.5px;color:var(--soft);min-width:0}
 .link{margin-left:auto;display:flex;align-items:center;font-weight:600;font-size:12px;white-space:nowrap}
 
 /* charts */
@@ -119,7 +115,12 @@ main{padding:4px 14px 96px}
 .sw button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--rule)}
 
 /* numbers grid and weather-type grid */
-.ng,.tg{display:grid;gap:2px;align-items:center}
+.ng,.tg,.eg{display:grid;gap:2px;align-items:center}
+.eg .dh{text-align:center;font-size:10px;font-weight:700;padding-bottom:1px}.eg .dh.on{box-shadow:inset 0 -2px 0 var(--ink)}
+.eg .rl{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600;min-width:0}
+.eg .ec{height:24px;border-radius:4px;display:flex;align-items:center;justify-content:center;gap:1.5px}
+.eg .ec.hi{background:var(--warnbg)}
+.eg .ec i{width:3px;height:11px;border-radius:1px;background:var(--rule)}
 .ng .dh,.tg .dh{text-align:center;font-size:10px;font-weight:700;padding-bottom:1px}
 .ng .dh.on{box-shadow:inset 0 -2px 0 var(--ink)}
 .ng .rl,.tg .rl{font-size:11px;font-weight:700;line-height:1.05}
@@ -135,17 +136,31 @@ main{padding:4px 14px 96px}
 #settings.open{display:block}
 #settings h2{margin:0;font:500 22px var(--serif)}
 #settings h3{margin:20px 0 2px;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--soft)}
-#settings input,#settings button:not(.icon):not(.star){font-size:15px;padding:8px 10px;border-radius:8px;border:1px solid var(--rule);background:var(--card);min-width:0}
+#settings input,#settings button:not(.icon):not(.link){font-size:15px;padding:8px 10px;border-radius:8px;border:1px solid var(--rule);background:var(--card);min-width:0}
 .sub{font-size:12px;color:var(--soft);margin-bottom:6px}
+.set-row.fc .grow{display:flex;flex-direction:column;gap:2px}
 .set-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--rule);font-size:15px}
 .switch{display:flex;align-items:center}
-.switch input{display:none}
-.track{width:48px;height:28px;border-radius:14px;background:var(--faint);box-shadow:inset 0 0 0 1px var(--rule);position:relative;transition:.2s}
-.track:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--soft);transition:.2s}
-.switch input:checked+.track{background:var(--ink)}.switch input:checked+.track:after{left:23px;background:var(--bg)}
-.city{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:15px}
-.city .n{flex:1}
-.star{font-size:22px;color:var(--sun);padding:0 4px}
+/* Theme switch: moon (dark) on the left, sun (light) on the right; the thumb sits behind the active one. */
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.track{width:60px;height:32px;border-radius:16px;background:var(--faint);box-shadow:inset 0 0 0 1px var(--rule);position:relative;display:flex;align-items:center;justify-content:space-between;padding:0 7px;box-sizing:border-box;transition:.2s}
+.track:after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.3);transition:.2s}
+.track svg{position:relative;z-index:1;color:var(--soft);transition:color .2s}
+.switch input:not(:checked)+.track svg:first-child{color:var(--moon)}
+.switch input:checked+.track svg:last-child{color:var(--sun)}
+.switch input:checked+.track:after{left:31px}
+.switch input:focus-visible+.track{outline:2px solid var(--ink);outline-offset:2px}
+.city{display:flex;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.city .n{flex:1;min-width:0;display:flex;flex-direction:column}
+.city .rg{font-size:11.5px;color:var(--soft)}
+.city .pill{font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:var(--faint);padding:3px 8px;border-radius:10px}
+.city .link{font-size:12px}
+.city button.icon:disabled{opacity:.3}
 .add-row{margin-top:12px}
-#addmsg{margin-top:6px}
+#addmsg{margin-top:6px;min-height:1.4em} /* room kept for the message so the list below doesn't jump */
 @media (prefers-reduced-motion:reduce){.track,.track:after{transition:none}}
+
+/* Missing data: models that don't reach a day, hours with no values */
+.cov{margin-left:8px;padding:1px 6px;border-radius:8px;background:var(--faint);color:var(--soft);letter-spacing:0;text-transform:none;font-weight:500}
+.ttd .hb i.na,.ttd .gs i.na{background:repeating-linear-gradient(135deg,var(--faint) 0 2px,transparent 2px 4px);height:100%}
+.empty{padding:32px 16px;text-align:center;color:var(--soft)}

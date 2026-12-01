@@ -1,11 +1,14 @@
 // @ts-check
-import { LOCATION_OPTIONS } from "./config/constants.js";
-import { fetchForecast } from "./api/openMeteo.js";
+import { LOCATION_OPTIONS, REFRESH } from "./config/constants.js";
+import { HttpError } from "./providers/source.js";
+import { fetchForecast, source } from "./state/forecastSource.js";
 import { CityStore } from "./state/cities.js";
-import { getCached, putCached } from "./state/forecastCache.js";
+import { getCached, putCached, pruneCached, shouldFetch } from "./state/forecastCache.js";
+import { getBlockedUntil, setBlockedUntil, usageToday } from "./state/usage.js";
 import { isLight, setLight } from "./state/theme.js";
-import { summarise } from "./data/summary.js";
+import { fromToday, localDate, summarise } from "./data/summary.js";
 import { byId } from "./ui/dom.js";
+import { fillIcons } from "./ui/glyphs.js";
 import { timeStamp } from "./ui/format.js";
 import { Header } from "./views/header.js";
 import { SettingsPanel } from "./views/settings.js";
@@ -26,7 +29,19 @@ const cities = new CityStore();
 const ui = { tab: /** @type {Tab} */ ("forecast"), day: 0, trends: /** @type {"range"|"models"} */ ("range") };
 
 const header = new Header(cities, { onPick: show, onLocate: locate, onSettings: () => settings.open() });
-const settings = new SettingsPanel(cities, { onCitiesChanged: () => header.render(), onThemeChanged: render });
+const settings = new SettingsPanel(cities, {
+  onCitiesChanged: () => header.render(),
+  onThemeChanged: render,
+  onRefresh: () => { if (current) show(current, true); },
+  forecastInfo: () => ({
+    savedAt: current && !source.sample ? getCached(current)?.savedAt ?? null : null,
+    usage: usageToday(Date.now()),
+    limits: source.limits,
+    blockedUntil: getBlockedUntil(),
+    sample: source.sample,
+    service: source.name,
+  }),
+});
 
 /** Draw the current tab from the current forecast. */
 function render() {
@@ -36,6 +51,7 @@ function render() {
     b.setAttribute("aria-current", on ? "page" : "false");
   });
   if (!days) { main.replaceChildren(); return; }
+  if (!days.length) { main.innerHTML = `<p class="empty">This saved forecast has run out. Connect to update it.</p>`; return; }
   ui.day = Math.min(ui.day, days.length - 1);
   main.innerHTML = ui.tab === "forecast" ? forecastView(days, ui.day) : ui.tab === "trends" ? trendsView(days, ui.day, ui.trends) : modelsView(days, ui.day);
 }
@@ -58,27 +74,43 @@ main.addEventListener("click", (e) => {
 });
 
 /** @param {Forecast|null|undefined} f */
-const use = (f) => { days = f ? summarise(f) : null; };
+const use = (f) => { days = f ? fromToday(summarise(f), localDate(new Date())) : null; };
 
-/** Show the saved forecast at once, then refresh from the network. @param {Place} place */
-async function show(place) {
+/** Show the saved forecast at once, then fetch a new one if it's the first time today (or the user asked) and we're not backing off.
+ * @param {Place} place @param {boolean} [force] */
+async function show(place, force = false) {
   if (current !== place) ui.day = 0;
   current = place;
   header.render(place);
-  const cached = getCached(place);
+  // Sample data never touches the saved forecasts, so a release build installed over a debug one starts clean.
+  const cached = source.sample ? null : getCached(place);
   use(cached?.forecast);
-  header.setStatus(cached ? `Saved ${timeStamp(cached.savedAt)} · updating…` : "Loading…");
   render();
+  const blockedUntil = getBlockedUntil();
+  if (!source.sample && !shouldFetch(cached, Date.now(), blockedUntil, force)) {
+    header.setStatus(cached
+      ? `Updated ${timeStamp(cached.savedAt)}${Date.now() < blockedUntil ? ` · ${source.name} busy, will retry later` : ""}`
+      : `${source.name} is busy · try again after ${timeStamp(blockedUntil)}`);
+    return;
+  }
+  header.setStatus(cached ? `Saved ${timeStamp(cached.savedAt)} · updating…` : "Loading…");
   try {
     const fresh = await fetchForecast(place);
     if (current !== place) return;
-    const entry = putCached(place, fresh);
     use(fresh);
-    header.setStatus(`Updated ${timeStamp(entry.savedAt)}`);
+    if (source.sample) header.setStatus("Sample data · not a real forecast");
+    else {
+      header.setStatus(`Updated ${timeStamp(putCached(place, fresh).savedAt)}`);
+      pruneCached(cities.list, Date.now());
+    }
     render();
   } catch (e) {
+    const limited = e instanceof HttpError && e.status === 429;
+    if (limited) setBlockedUntil(Date.now() + (e.retryAfterMs ?? REFRESH.backoff));
     if (current !== place) return;
-    header.setStatus(cached ? `Offline · showing forecast from ${timeStamp(cached.savedAt)}` : `Couldn't load: ${/** @type {Error} */ (e).message}`);
+    // fetch() rejects with a TypeError when the network is unreachable; anything else is the service or its data.
+    const why = limited ? `${source.name} busy` : e instanceof TypeError ? "Offline" : `${source.name} error`;
+    header.setStatus(cached ? `${why} · showing forecast from ${timeStamp(cached.savedAt)}` : `Couldn't load: ${/** @type {Error} */ (e).message}`);
   }
 }
 
@@ -92,5 +124,6 @@ function locate() {
   );
 }
 
+fillIcons(document);
 setLight(isLight());
 show(cities.defaultCity);

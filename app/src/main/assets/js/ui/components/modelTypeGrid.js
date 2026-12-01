@@ -10,6 +10,6 @@ import { weekday } from "../format.js";
 export function modelTypeGrid(days) {
   const head = `<span></span>` + days.map((d) => `<span class="dh">${weekday(d.date)}</span>`).join("");
   const rows = MODELS.filter((m) => days.some((d) => d.code[m.id] != null)).map((m) => `<span class="rl" style="color:${m.color}">${m.short}</span>`
-    + days.map((d) => `<span class="ic${d.rain.outlier === m.id && spreadLevel(d.rain, "rain") ? " out" : ""}">${weatherIcon(codeIcon(d.code[m.id]), 24)}</span>`).join("")).join("");
+    + days.map((d) => `<span class="ic${d.rain.outlier === m.id && spreadLevel(d.rain, "rain") > 0 ? " out" : ""}">${weatherIcon(d.code[m.id] == null ? "none" : codeIcon(d.code[m.id]), 24)}</span>`).join("")).join("");
   return `<div class="tg" style="grid-template-columns:40px repeat(${days.length},1fr)">${head}${rows}</div>`;
 }

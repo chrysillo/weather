@@ -1,0 +1,53 @@
+// Every screen renders from a forecast with a model missing on later days, without throwing or drawing zeros for missing data.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { summarise } from "../../main/assets/js/data/summary.js";
+import { forecastView } from "../../main/assets/js/views/forecast.js";
+import { trendsView } from "../../main/assets/js/views/trends.js";
+import { modelsView } from "../../main/assets/js/views/models.js";
+import { makeForecast, DAYS } from "./fixtures.js";
+
+const days = summarise(makeForecast({ endAfterDay: { meteofrance: 4 }, without: { cape: ["metoffice"] } }));
+
+test("forecast view renders every day, with a coverage note on short days", () => {
+  for (let i = 0; i < days.length; i++) {
+    const html = forecastView(days, i);
+    assert.ok(!html.includes("Today"));
+    assert.equal(html.includes("4 of 5 models"), i >= 4);
+  }
+});
+
+test("trends and models views render in both modes", () => {
+  for (const mode of /** @type {const} */ (["range", "models"])) assert.ok(trendsView(days, 0, mode).includes("<svg"));
+  assert.ok(modelsView(days, 0).includes("Who differs"));
+});
+
+test("the forecast tab shows averages only, no model spread", () => {
+  const html = forecastView(days, 0);
+  for (const mark of ["class=\"pips", "class=\"agl", "class=\"tk", "class=\"band", "msum"]) assert.ok(!html.includes(mark), mark);
+});
+
+test("no NaN or undefined leaks into markup", () => {
+  const html = forecastView(days, 6) + trendsView(days, 6, "models") + trendsView(days, 6, "range") + modelsView(days, 6);
+  assert.ok(!/NaN|undefined/.test(html));
+});
+
+test("every week column has the same rows when one day has snow", async () => {
+  const { weekColumns } = await import("../../main/assets/js/ui/components/weekColumns.js");
+  const { makeForecast, setDaily } = await import("./fixtures.js");
+  const f = makeForecast();
+  for (const id of Object.keys(f.daily.snow)) setDaily(f, "snow", id, 2, 3);
+  const cols = weekColumns(summarise(f), 0).split("<button").slice(1);
+  const rowCounts = cols.map((c) => (c.match(/class="rn"/g) ?? []).length);
+  assert.deepEqual(new Set(rowCounts), new Set([2]));
+});
+
+test("the forecast tab lists only events most models agree on; the models tab shows the rest", async () => {
+  const { makeForecast } = await import("./fixtures.js");
+  const f = makeForecast({ daily: { rain: 3, weatherCode: 80 } });
+  f.daily.weatherCode.gfs = f.daily.weatherCode.gfs.map(() => 95);
+  const d = summarise(f);
+  assert.ok(d[0].events.some((e) => e.key === "thunder"));
+  assert.ok(!forecastView(d, 0).includes("Thunder"));
+  assert.ok(modelsView(d, 0).includes("Thunder"));
+});

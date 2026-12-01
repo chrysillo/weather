@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Matches the bg token in assets/css/app.css (dark theme, the default) so there's no flash before the page paints. -->
+    <color name="page_background">#11161C</color>
+    <!-- Launcher icon: sky blue ground, the sun token, a white cloud. -->
+    <color name="icon_background">#8CC8F0</color>
+    <color name="icon_sun">#FFD25A</color>
+    <color name="icon_cloud">#FFFFFF</color>
+</resources>

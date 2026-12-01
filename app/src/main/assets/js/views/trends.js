@@ -11,5 +11,5 @@ export const trendsView = (days, selected, mode) => `
   <section class="sec">${weekLanes(days, mode, selected)}</section>
   <div class="legend">${mode === "models"
     ? "Temperature: filled = high, hollow = low. Each model has a fixed slot in every column."
-    : "Bar = lowest to highest model · line = average · whisker = rain range · colour = temperature, rain intensity, gust severity"}</div>
+    : "Model averages · temperature bar runs from the low to the high · colour = temperature, rain intensity, gust strength"}</div>
   <section class="sec rule"><div class="sech"><span class="lbl">Week in numbers</span><span>model average</span></div>${valueGrid(days, selected)}</section>`;

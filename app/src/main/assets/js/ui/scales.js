@@ -1,7 +1,7 @@
 // @ts-check
 // Shared colour scales and levels. Every component maps values through these so a value looks the same everywhere.
-import { LIMITS, MODELS, TEMP_STOPS } from "../config/constants.js";
-import { DAILY_MEASURES } from "../config/variables.js";
+import { AXES, LIMITS, TEMP_STOPS } from "../config/constants.js";
+import { SPREAD } from "../config/spread.js";
 /** @typedef {import("../types.js").Stat} Stat */
 /** @typedef {import("../types.js").DaySummary} DaySummary */
 
@@ -18,15 +18,14 @@ export const gustOpacity = (v) => (gustLevel(v) ? 1 : clamp((v ?? 0) / LIMITS.gu
 /** Rain rate in an hour: 0 dry, 1 light, 2 moderate, 3 heavy. @param {number|null} mmh */
 export const rateLevel = (mmh) => (mmh == null || mmh < LIMITS.rainLight ? 0 : mmh < LIMITS.rateModerate ? 1 : mmh < LIMITS.rateHeavy ? 2 : 3);
 /** Daily total: 0 dry, 1 light, 2 moderate, 3 heavy. @param {number|null} mm */
-export const dayRainLevel = (mm) => (mm == null ? 0 : mm >= LIMITS.dayHeavy ? 3 : mm >= LIMITS.dayModerate ? 2 : mm >= LIMITS.dayShowery ? 1 : 0);
-/** Rain over a part of the day (a few hours). @param {number|null} mm */
-export const partRainLevel = (mm) => (mm == null || mm < LIMITS.rainLight ? 0 : mm < 1 ? 1 : mm < LIMITS.rateHeavy ? 2 : 3);
+export const dayRainLevel = (mm) => (mm == null ? 0 : mm >= LIMITS.heavyRain ? 3 : mm >= LIMITS.dayModerate ? 2 : mm >= LIMITS.dayShowery ? 1 : 0);
 /** @param {number} level */
 export const rainColor = (level) => ["var(--faint)", "var(--r1)", "var(--r2)", "var(--r3)"][level];
 
-/** Temperature colour on a fixed -5…25 °C ramp. @param {number|null} t */
+/** Temperature colour on a fixed -5…25 °C ramp; faint when there is no value. @param {number|null} t */
 export function tempColor(t) {
-  const v = clamp(t ?? 0, TEMP_STOPS[0][0], TEMP_STOPS[TEMP_STOPS.length - 1][0]);
+  if (t == null) return "var(--faint)";
+  const v = clamp(t, TEMP_STOPS[0][0], TEMP_STOPS[TEMP_STOPS.length - 1][0]);
   for (let k = 1; k < TEMP_STOPS.length; k++) {
     const [t1, c1] = TEMP_STOPS[k - 1], [t2, c2] = TEMP_STOPS[k];
     if (v <= t2) { const f = (v - t1) / (t2 - t1); return `rgb(${c1.map((c, j) => Math.round(c + (c2[j] - c) * f)).join(",")})`; }
@@ -34,20 +33,40 @@ export function tempColor(t) {
   return "rgb(217,78,51)";
 }
 
-/** Disagreement thresholds per measure, from DAILY_MEASURES. */
-export const SPREAD = /** @type {Record<string, [number, number]>} */ (Object.fromEntries(DAILY_MEASURES.map((m) => [m.key, m.spread])));
-/** 0 agree, 1 some disagreement, 2 split. @param {Stat} s @param {string} key */
+/** Models with a value for this measure. @param {Stat} s */
+export const modelCount = (s) => Object.values(s.models).filter((v) => v != null).length;
+
+/** 0 agree, 1 some disagreement, 2 split; -1 when too few models have a value to tell. @param {Stat} s @param {keyof typeof SPREAD} key */
 export function spreadLevel(s, key) {
   const t = SPREAD[key];
   if (!t || s.max == null || s.min == null) return 0;
+  if (modelCount(s) < LIMITS.minModels) return -1;
   const gap = s.max - s.min;
   return gap >= t[1] ? 2 : gap >= t[0] ? 1 : 0;
 }
-/** Worst disagreement across the day's measures. @param {DaySummary} d */
-export const agreeLevel = (d) => Math.max(
-  spreadLevel(d.tempMax, "tempMax"), spreadLevel(d.tempMin, "tempMin"), spreadLevel(d.rain, "rain"), spreadLevel(d.gusts, "gusts"),
-  (d.snow.max ?? 0) > 0 ? spreadLevel(d.snow, "snow") : 0);
+/** Measures that make up a day's agreement, in the order they're named. */
+export const AGREE_MEASURES = /** @type {const} */ (["rain", "snow", "gusts", "tempMax", "tempMin"]);
+/** Worst disagreement across the day's measures; -1 when too few models cover the day. Snow only counts once it's forecast.
+ * @param {DaySummary} d */
+export function agreeLevel(d) {
+  if (d.present.length < LIMITS.minModels) return -1;
+  return Math.max(0, ...AGREE_MEASURES.map((k) => (k === "snow" && !hasSnow(d) ? 0 : spreadLevel(d[k], k))));
+}
+/** Colour per agreement level, indexed by level (0 agree, 1 some, 2 split). */
 export const AGREE_COLORS = ["var(--ink)", "var(--a1)", "var(--a2)"];
 
-/** Models forecasting at least a showery day. @param {DaySummary} d */
-export const wetModels = (d) => MODELS.filter((m) => (d.rain.models[m.id] ?? 0) >= LIMITS.dayShowery).map((m) => m.id);
+/** Snow worth showing: some model reaches the snow threshold. @param {DaySummary} d */
+export const hasSnow = (d) => (d.snow.max ?? 0) >= LIMITS.snow;
+
+// ---- week axes: floors from AXES, growing with the data ----
+
+/** @param {DaySummary[]} days @param {(d: DaySummary) => number|null} pick */
+const weekMax = (days, pick) => Math.max(0, ...days.map((d) => pick(d) ?? 0));
+/** Rain axis, rounded up to the step. @param {DaySummary[]} days */
+export const rainAxis = (days) => Math.max(AXES.rainStep, Math.ceil(weekMax(days, (d) => d.rain.max) / AXES.rainStep) * AXES.rainStep);
+/** @param {DaySummary[]} days */
+export const snowAxis = (days) => Math.max(AXES.snow, Math.ceil(weekMax(days, (d) => d.snow.max)));
+/** Gust axis in steps of 30 so the ticks stay round. @param {DaySummary[]} days */
+export const gustAxis = (days) => Math.max(AXES.gusts, Math.ceil(weekMax(days, (d) => d.gusts.max) / 30) * 30);
+/** Sunshine axis: at least AXES.sunshine, longer on long summer days. @param {DaySummary[]} days */
+export const sunAxis = (days) => Math.max(AXES.sunshine, Math.ceil(weekMax(days, (d) => d.sunshine.max)));

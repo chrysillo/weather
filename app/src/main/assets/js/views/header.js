@@ -21,8 +21,8 @@ export class Header {
   /** @param {Place|null} [current] */
   render(current = this.current) {
     this.current = current;
-    const opts = this.cities.list.map((c) => `<option value="${placeKey(c)}">${this.cities.isDefault(c) ? "★ " : ""}${esc(placeLabel(c))}</option>`);
-    if (current?.here) opts.push(`<option value="${HERE}">📍 My location</option>`);
+    const opts = this.cities.list.map((c) => `<option value="${esc(placeKey(c))}">${esc(placeLabel(c))}</option>`);
+    if (current?.here) opts.push(`<option value="${HERE}">My location</option>`);
     this.select.innerHTML = opts.join("");
     this.select.value = current ? (current.here ? HERE : placeKey(current)) : this.cities.defaultKey;
   }

@@ -26,9 +26,6 @@ export function outlierAt(s, i) {
   return /** @type {ModelId|null} */ (best);
 }
 
-/** Does any model have a value above zero? @param {ModelSeries} s */
-export const anyPositive = (s) => Object.values(s).some((a) => a?.some((v) => v != null && v > 0));
-
 /**
  * Average across models for each hour in [from, to) on a day, then combine.
  * @param {ModelSeries} s @param {string[]} hours @param {string} day
@@ -45,6 +42,27 @@ export function partOfDay(s, hours, day, from, to, how) {
   if (how === "sum") return n.reduce((a, b) => a + b, 0);
   if (how === "max") return Math.max(...n);
   return mean(n);
+}
+
+/**
+ * Combine each model's hours in [from, to) on a day, then average across models,
+ * so a part-of-day "max" is on the same footing as the daily per-model max.
+ * @param {ModelSeries} s @param {string[]} hours @param {string} day
+ * @param {number} from @param {number} to @param {"sum"|"max"} how
+ */
+export function partOfDayPerModel(s, hours, day, from, to, how) {
+  /** @type {number[]} */
+  const perModel = [];
+  for (const a of Object.values(s)) {
+    /** @type {number[]} */
+    const n = [];
+    hours.forEach((t, k) => {
+      const h = +t.slice(11, 13), v = a?.[k];
+      if (t.startsWith(day) && h >= from && h < to && v != null) n.push(v);
+    });
+    if (n.length) perModel.push(how === "max" ? Math.max(...n) : n.reduce((x, y) => x + y, 0));
+  }
+  return mean(perModel);
 }
 
 /**
@@ -85,14 +103,15 @@ export function dailyMeanBetween(s, hours, days, from, to) {
   return out;
 }
 
-/** Largest 24-hour fall per day for each model. @param {ModelSeries} s @param {string[]} hours @param {string[]} days */
+/** Largest fall over up to 24 hours per day for each model. The first day only has the hours since the forecast starts.
+ * @param {ModelSeries} s @param {string[]} hours @param {string[]} days */
 export function biggestDailyFall(s, hours, days) {
   /** @type {ModelSeries} */
   const out = {};
   for (const [m, a] of Object.entries(s)) {
     const d = days.map(() => /** @type {number|null} */ (null));
     a?.forEach((v, k) => {
-      const prev = a[k - 24], i = days.indexOf(hours[k].slice(0, 10));
+      const prev = k > 0 ? a[Math.max(0, k - 24)] : null, i = days.indexOf(hours[k].slice(0, 10));
       if (v != null && prev != null && i >= 0) d[i] = Math.max(d[i] ?? 0, prev - v);
     });
     out[/** @type {ModelId} */ (m)] = d;

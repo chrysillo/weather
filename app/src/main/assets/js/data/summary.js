@@ -1,12 +1,15 @@
 // @ts-check
-import { DAY_PARTS, LIMITS, MODELS } from "../config/constants.js";
-import { avgAt, minAt, maxAt, outlierAt, partOfDay, dailyMeanBetween } from "./stats.js";
+import { DAY_PARTS, DAYTIME, LIMITS, MODELS } from "../config/constants.js";
+import { avgAt, minAt, maxAt, outlierAt, partOfDay, partOfDayPerModel, dailyMeanBetween } from "./stats.js";
+import { isDrizzleCode, isShowerCode, isSnowCode } from "./codes.js";
 import { dayEvents } from "./events.js";
 /** @typedef {import("../types.js").Forecast} Forecast */
 /** @typedef {import("../types.js").ModelSeries} ModelSeries */
+/** @typedef {import("../types.js").ModelId} ModelId */
 /** @typedef {import("../types.js").Stat} Stat */
 /** @typedef {import("../types.js").DaySummary} DaySummary */
 /** @typedef {import("../types.js").HourSummary} HourSummary */
+/** @typedef {import("../types.js").CodeVotes} CodeVotes */
 
 /** @param {ModelSeries} s @param {number} i @returns {Stat} */
 function stat(s, i) {
@@ -16,22 +19,33 @@ function stat(s, i) {
   return { avg: avgAt(s, i), min: minAt(s, i), max: maxAt(s, i), models, outlier: outlierAt(s, i) };
 }
 
+/** @param {ModelSeries} codes @param {number} k @returns {CodeVotes} */
+function codeVotes(codes, k) {
+  const n = /** @type {number[]} */ (Object.values(codes).map((a) => a?.[k]).filter((c) => c != null));
+  return { n: n.length, snow: n.filter(isSnowCode).length, drizzle: n.filter(isDrizzleCode).length, showers: n.filter(isShowerCode).length };
+}
+
 /** @param {Forecast} f @returns {HourSummary[]} */
 function hourly(f) {
-  const { rain, cloud, gusts } = f.hourly;
+  const { rain, cloud, gusts, snow, weatherCode } = f.hourly;
   return f.hours.map((t, k) => ({
     t,
-    rain: avgAt(rain, k) ?? 0, rainMin: minAt(rain, k) ?? 0, rainMax: maxAt(rain, k) ?? 0,
+    rain: avgAt(rain, k), rainMin: minAt(rain, k), rainMax: maxAt(rain, k),
     wet: Object.values(rain).filter((a) => (a?.[k] ?? 0) >= LIMITS.rainLight).length,
-    cloud: avgAt(cloud, k) ?? 0,
-    gust: avgAt(gusts, k) ?? 0, gustMin: minAt(gusts, k) ?? 0, gustMax: maxAt(gusts, k) ?? 0,
+    cloud: avgAt(cloud, k),
+    gust: avgAt(gusts, k), gustMin: minAt(gusts, k), gustMax: maxAt(gusts, k),
+    snow: avgAt(snow ?? {}, k),
+    codes: codeVotes(weatherCode ?? {}, k),
   }));
 }
+
+/** Models with any daily value on day i. @param {Forecast} f @param {number} i @returns {ModelId[]} */
+const presentOn = (f, i) => MODELS.filter((m) => Object.values(f.daily).some((s) => s[m.id]?.[i] != null)).map((m) => m.id);
 
 /** Per-day view model shared by every screen. @param {Forecast} f @returns {DaySummary[]} */
 export function summarise(f) {
   const { days, hours, daily } = f;
-  const cloud = Object.keys(f.hourly.cloud).length ? dailyMeanBetween(f.hourly.cloud, hours, days, 0, 24) : {};
+  const cloud = dailyMeanBetween(f.hourly.cloud, hours, days, DAYTIME[0], DAYTIME[1]);
   const events = dayEvents(f), hrs = hourly(f);
   return days.map((d, i) => {
     const dayHours = hrs.filter((h) => h.t.startsWith(d));
@@ -40,12 +54,12 @@ export function summarise(f) {
       tempMax: stat(daily.tempMax, i), tempMin: stat(daily.tempMin, i), rain: stat(daily.rain, i), snow: stat(daily.snow, i),
       gusts: stat(daily.gusts, i), sunshine: stat(daily.sunshine, i), cloud: stat(cloud, i),
       code: stat(daily.weatherCode, i).models,
-      dayCloud: partOfDay(f.hourly.cloud, hours, d, 6, 18, "avg"),
+      present: presentOn(f, i),
       parts: DAY_PARTS.map(([label, from, to]) => ({
         label, from, to,
         cloud: partOfDay(f.hourly.cloud, hours, d, from, to, "avg"),
-        rain: partOfDay(f.hourly.rain, hours, d, from, to, "sum"),
-        gust: partOfDay(f.hourly.gusts, hours, d, from, to, "max"),
+        rain: partOfDayPerModel(f.hourly.rain, hours, d, from, to, "sum"),
+        gust: partOfDayPerModel(f.hourly.gusts, hours, d, from, to, "max"),
         hours: dayHours.filter((h) => { const hh = +h.t.slice(11, 13); return hh >= from && hh < to; }),
       })),
       hours: dayHours,
@@ -53,3 +67,9 @@ export function summarise(f) {
     };
   });
 }
+
+/** "YYYY-MM-DD" for a moment in the device's local time. @param {Date} t */
+export const localDate = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+
+/** Drop days before today, so a forecast saved yesterday doesn't show yesterday as "Today". @param {DaySummary[]} days @param {string} today */
+export const fromToday = (days, today) => days.filter((d) => d.date >= today);
