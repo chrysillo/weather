@@ -87,15 +87,15 @@ test("pruning keeps saved cities, drops other places after a day and every older
   const now = Date.UTC(2026, 10, 30, 12);
   const entry = (savedAt) => JSON.stringify({ savedAt, forecast: makeForecast() });
   const store = listable({
-    "forecast:v4:53.80,-1.55": entry(now - 5 * 86400000), // saved city, old: kept
-    "forecast:v4:51.00,-2.00": entry(now - 2 * 86400000), // past "My location": dropped
-    "forecast:v4:52.00,-1.00": entry(now - 3600000), // recent stray: kept for now
-    "forecast:v3:53.80,-1.55": entry(now), // older version: dropped
-    "forecast:v4:bad": "{", // unreadable: dropped
+    "forecast:v5:53.80,-1.55": entry(now - 5 * 86400000), // saved city, old: kept
+    "forecast:v5:51.00,-2.00": entry(now - 2 * 86400000), // past "My location": dropped
+    "forecast:v5:52.00,-1.00": entry(now - 3600000), // recent stray: kept for now
+    "forecast:v4:53.80,-1.55": entry(now), // older version: dropped
+    "forecast:v5:bad": "{", // unreadable: dropped
     cities: "[]",
   });
   pruneCached([leeds], now, store);
-  assert.deepEqual([...store.m.keys()].sort(), ["cities", "forecast:v4:52.00,-1.00", "forecast:v4:53.80,-1.55"]);
+  assert.deepEqual([...store.m.keys()].sort(), ["cities", "forecast:v5:52.00,-1.00", "forecast:v5:53.80,-1.55"]);
 });
 
 test("a saved forecast missing a measure is ignored rather than crashing the screens", () => {

@@ -1,0 +1,1 @@
+- there's a bug with the rain lines in the trend tab

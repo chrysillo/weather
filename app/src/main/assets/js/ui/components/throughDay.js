@@ -1,7 +1,7 @@
 // @ts-check
 // Through the day: one chart of the selected day's 24 hours. A weather icon every three hours along the top, then bars
-// from one shared baseline: above it rain in wet hours (the wettest labelled) and sun in dry daylight hours (taller the
-// clearer the sky, since there is no hourly sunshine), and gusts hanging below it, coloured by
+// from one shared baseline: above it rain in wet hours (the wettest labelled) and sun in dry daylight hours (the day's
+// sunshine total shared out by how clear each hour is, since there is no hourly sunshine), and gusts hanging below it, coloured by
 // strength (the strongest as a chip), and the hours along the bottom as the x axis. Faint dashes mark every six hours
 // and the gale gust level.
 import { gustColor, rainColor, rateLevel } from "../scales.js";
@@ -33,6 +33,31 @@ export function daylight(date) {
 }
 const NIGHT = (/** @type {number} */ h) => h < 6 || h >= 18;
 
+/**
+ * Share a day's sunshine hours out across its hours in proportion to how clear each is, no hour holding more than its
+ * daylight; what a full hour can't hold goes to the others. Without a total, clearness stands in for sunshine.
+ * @param {number[]} clear 0-1 per hour @param {number[]} room daylight per hour, 0-1 @param {number|null} total hours
+ * @returns {number[]} sunshine per hour, 0-1
+ */
+export function shareSunshine(clear, room, total) {
+  if (total == null) return clear.slice();
+  const out = clear.map(() => 0);
+  let left = Math.max(0, total), open = clear.map((c, i) => c > 0 && room[i] > 0);
+  while (left > 1e-9) {
+    const weight = clear.reduce((a, c, i) => a + (open[i] ? c : 0), 0);
+    if (weight === 0) break;
+    let given = 0;
+    clear.forEach((c, i) => {
+      if (!open[i]) return;
+      const add = Math.min(room[i] - out[i], (left * c) / weight);
+      out[i] += add; given += add;
+      if (out[i] >= room[i] - 1e-9) open[i] = false;
+    });
+    left -= given;
+  }
+  return out;
+}
+
 /** Index of the largest value, or -1 when there is none. @param {(number|null)[]} vs @returns {number} */
 function peakAt(vs) {
   let best = -1, top = -Infinity;
@@ -49,12 +74,17 @@ export function throughDay(d) {
   const [rise, set] = daylight(d.date);
   /** Share of hour i in daylight, 0-1. @param {number} i */
   const lit = (i) => Math.max(0, Math.min(i + 1, set) - Math.max(i, rise));
+  const wetHour = (/** @type {HourSummary} */ h) => h.rain != null && h.rain >= 0.05;
+  // How clear each dry daylight hour is: 0 at night, in rain, or when most models call fog (fog can come with little "cloud").
+  const clear = d.hours.map((h, i) => wetHour(h) || h.cloud == null || (h.fogOf > 0 && h.fog >= majorityOf(h.fogOf))
+    ? 0 : lit(i) * (1 - h.cloud / 100));
+  // Cloud cover only says where the sun is likely; the day's sunshine total says how much. Share that total out by
+  // clearness so the bars add up to the hours in the day panel. Without a total, clearness stands in for sunshine.
+  const sunshine = shareSunshine(clear, clear.map((_, i) => lit(i)), d.sunshine.avg);
   const skyBar = (/** @type {HourSummary} */ h, /** @type {number} */ i) => {
-    if (h.rain != null && h.rain >= 0.05) return `<i style="height:${height(h.rain)}%;background:${rainColor(Math.max(1, rateLevel(h.rain)))}"></i>`;
+    if (wetHour(h)) return `<i style="height:${height(/** @type {number} */ (h.rain))}%;background:${rainColor(Math.max(1, rateLevel(/** @type {number} */ (h.rain))))}"></i>`;
     if (h.rain == null && h.cloud == null) return `<i class="na"></i>`;
-    // Clear sky in daylight is sunshine, unless most models call fog that hour (fog can come with little "cloud").
-    const foggy = h.fogOf > 0 && h.fog >= majorityOf(h.fogOf);
-    const sun = h.cloud == null || foggy ? 0 : lit(i) * (1 - h.cloud / 100);
+    const sun = sunshine[i];
     return sun >= 0.05 ? `<i class="sun" style="height:${sun * RAIN_ROOM}%"></i>` : `<i></i>`;
   };
   const gustMax = Math.max(AXES.gusts, ...d.hours.map((h) => h.gust ?? 0));

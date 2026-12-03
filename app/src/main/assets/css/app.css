@@ -91,12 +91,8 @@ main{padding:4px 14px 96px}
 /* selected day */
 .day{margin-top:16px}
 .dayh{display:flex;align-items:center;gap:12px;margin-top:4px}
-.big{font:500 46px/1 var(--serif);letter-spacing:-.02em}
+.big{font:500 46px/1 var(--serif);letter-spacing:-.02em;white-space:nowrap;flex:none}
 .big small{font-size:24px;color:var(--soft)}
-.dayh .stats{margin-left:auto;display:grid;grid-template-columns:auto auto;gap:7px 14px;align-content:center}
-.st{display:flex;align-items:center;gap:5px;white-space:nowrap}
-.st b{font-size:14px}
-.st small{font-size:11px;color:var(--soft);margin-left:-2px}
 
 /* through the day: one chart of the day's hours */
 .ttd{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:10px 12px 8px}
