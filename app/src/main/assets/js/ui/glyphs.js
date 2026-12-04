@@ -65,11 +65,6 @@ export function gustChip(v) {
   return `<span class="gch" style="${style}">${round(v)}</span>`;
 }
 
-/** "4 of 5 models" note for a day some models don't reach; empty when all are there. @param {DaySummary} d */
-export const coverageNote = (d) => d.present.length < MODELS.length
-  ? `<span class="cov" title="${esc(MODELS.filter((m) => !d.present.includes(m.id)).map((m) => m.name).join(", "))} not available">${d.present.length} of ${MODELS.length} models</span>`
-  : "";
-
 /** @type {Record<EventKey, { label: string, icon: () => string, order: number }>} */
 export const EVENTS = {
   gale: { label: "Gale", order: 0, icon: () => lineIcon("wind", 15, "var(--g2)", 2.1) },

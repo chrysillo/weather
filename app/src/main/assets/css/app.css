@@ -32,68 +32,70 @@ svg{display:block;overflow:visible}
 .row{display:flex;gap:8px;align-items:center}.row>.grow{flex:1}
 
 /* header */
-header{background:var(--bg);padding:8px 18px 6px}
+header{background:var(--bg);padding:10px 18px 8px}
 .place{flex:0 1 auto;min-width:0;margin-right:auto;position:relative;display:flex;align-items:center}
-.place select{appearance:none;-webkit-appearance:none;background:none;border:0;padding:0 22px 0 0;font:500 19px/1.1 var(--serif);letter-spacing:-.015em;max-width:100%;text-overflow:ellipsis}
+.place select{appearance:none;-webkit-appearance:none;background:none;border:0;padding:0 22px 0 0;font:500 21px/1.1 var(--serif);letter-spacing:-.015em;max-width:100%;text-overflow:ellipsis}
 .place::after{content:"";position:absolute;right:3px;top:50%;width:7px;height:7px;margin-top:-5px;border:solid var(--soft);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
 .place select option{background:var(--card);font:14px var(--sans)}
 button.icon{color:var(--soft);padding:6px;border-radius:8px}
 /* Header buttons: 44px touch targets that take the same room as the 32px icons did. */
-header button.icon{padding:10px;margin:-8px -4px;color:var(--ink)}
+header button.icon{padding:10px;margin:-10px -4px;color:var(--soft)}
 /* Icon button with the same frame and height as the text inputs next to it. */
 button.icon.boxed{display:grid;place-items:center;width:38px;height:38px;padding:0;flex:none;color:var(--ink);border:1px solid var(--rule);background:var(--card);border-radius:3px}
 button.icon.boxed:disabled{opacity:.35}
 button.icon:focus-visible,.col:focus-visible,.link:focus-visible{outline:2px solid var(--r2);outline-offset:1px}
-.status{font-size:11.5px;color:var(--soft);margin-top:1px}
+.status{font-size:11.5px;color:var(--soft);margin-top:2px}
 
 /* page */
 main{padding:0 18px 40px}
 .lbl{font:500 18px/1.2 var(--serif);letter-spacing:-.005em;color:var(--ink)}
-.sec{margin-top:28px}
+.sec{margin-top:18px;padding-top:10px;border-top:1px solid var(--ink)}
 .rule .sech{padding-top:14px;border-top:1px solid var(--ink)}
-.sech{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px}
+.sech{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
 .sech>span:last-child:not(.lbl){font-size:12px;color:var(--soft);text-align:right}
-.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--soft);margin-top:10px;line-height:1.45}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--soft);margin-top:6px;line-height:1.45}
 .legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:3px;vertical-align:-1px}
 .legend i.sq{border-radius:2px}
 
 
 /* glyphs */
 .gch{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:18px;padding:0 5px;border-radius:3px;font-weight:700;font-size:11px;line-height:1}
-.evs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.ev{display:inline-flex;align-items:center;gap:6px;padding:4px 8px 4px 6px;border-radius:3px;border:1px solid var(--rule);font-size:12.5px;font-weight:600}
+.evs{display:flex;flex-wrap:wrap;gap:6px}
+.ev{display:inline-flex;align-items:center;gap:6px;padding:5px 9px 5px 7px;border-radius:3px;border:1px solid var(--rule);font-size:12px;font-weight:600}
 .ev.hi{background:var(--warnbg);border-color:transparent;color:var(--warn)}
 
-/* week columns */
-.wk{display:grid;grid-auto-flow:column;grid-auto-columns:88px;gap:0;margin:6px -18px 0;padding:0 6px;background:none;scroll-padding-inline:6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+/* week columns: five whole days across the screen, edge to edge; the rest a swipe away */
+.wk{display:grid;grid-auto-flow:column;grid-auto-columns:20vw;gap:0;margin:0 -18px;padding:0;background:none;scroll-padding-inline:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
 .wk::-webkit-scrollbar{display:none}
-.col{display:grid;justify-items:center;align-content:start;gap:3px;padding:12px 8px 12px;min-width:0;box-sizing:border-box;border-radius:0;position:relative;scroll-snap-align:start;border-left:1px solid var(--hair)}
+.col{display:grid;justify-items:center;align-content:start;gap:3px;padding:10px 2px;min-width:0;box-sizing:border-box;border-radius:0;position:relative;scroll-snap-align:start;border-left:1px solid var(--hair)}
 .col:first-child{border-left:0}
-.col{transition:transform .12s ease-out}
-.col:active{transform:scale(.96)}
+/* pressed: a wash, not a shrink inside an open table; chosen: wash, ink cap and ink weekday */
+.col:active{background:var(--sel)}
 .col.sel{background:var(--sel);box-shadow:inset 0 3px 0 var(--ink)}
+.col.sel .d{color:var(--ink);font-weight:700}
 .col .dh{display:flex;align-items:baseline;gap:5px;white-space:nowrap}
-.col .d{font-weight:600;font-size:13px;line-height:1;letter-spacing:.01em}
+.col .d{font-weight:500;font-size:13px;line-height:1;letter-spacing:.01em;color:var(--soft)}
 .col .dd{font-size:13px;color:var(--soft);line-height:1}
-.col .t{display:flex;align-items:baseline;gap:4px;white-space:nowrap;margin-top:1px}
-.col .hi{font:500 22px/1 var(--serif);letter-spacing:-.02em}
-.col .lo{font:500 15px/1 var(--serif);color:var(--soft)}
+.col .t{display:flex;align-items:baseline;gap:4px;white-space:nowrap}
+.col .hi{font:500 21px/1 var(--serif);letter-spacing:-.02em}
+.col .lo{font:500 14px/1 var(--serif);color:var(--soft)}
 .col .rn{font-weight:600;font-size:13px}
 .col .rn small{font-weight:500;font-size:10.5px}
 .col .gch{height:20px;min-width:30px;border-radius:3px;font-size:12px;padding:0 5px;margin-top:1px}
-.col .flag{position:absolute;top:8px;right:7px;line-height:0}
+.col .flag{position:absolute;top:6px;right:5px;line-height:0}
 
 /* selected day */
-.day{margin-top:12px}
-.sec.ttd-sec{margin-top:12px}
+.day{margin-top:10px}
+.sec.ttd-sec{margin-top:10px;padding-top:0;border-top:0}
+.sec.trends{margin-top:16px}
 .day>.lbl{font-size:17px;color:var(--soft)}
 
 /* through the day: one chart of the day's hours */
-.ttd{background:none;border:0;border-radius:0;padding:4px 0 0}
-.ttd .wxr{position:relative;height:26px;margin-bottom:8px}
+.ttd{background:none;border:0;border-radius:0;padding:0}
+.ttd .wxr{position:relative;height:24px;margin-bottom:4px}
 .ttd .wxr span,.ttd .pk{position:absolute;transform:translateX(-50%)}
 .ttd .plot{position:relative}
-.ttd .hb{position:relative;display:flex;align-items:flex-end;gap:2px;height:72px;border-bottom:1px solid var(--rule)}
+.ttd .hb{position:relative;display:flex;align-items:flex-end;gap:2px;height:64px;border-bottom:1px solid var(--rule)}
 .ttd .hb i{flex:1;border-radius:2px 2px 0 0;position:relative;z-index:1}
 .ttd .hb i.sun{background:var(--sun);opacity:.85}
 /* faint guides: every six hours down through both lanes to the hour axis, and the gale gust level when reached */
@@ -115,11 +117,11 @@ main{padding:0 18px 40px}
 /* gusts hang down from the rain's baseline */
 .ttd .hb.gb{align-items:flex-start;border-bottom:0;margin-top:1px}
 .ttd .hb.gb i{border-radius:0 0 2px 2px}
-.ttd .hb .gk{position:absolute;left:0;bottom:2px;z-index:3;display:flex;align-items:center;gap:3px;padding:1px 4px 1px 2px;border-radius:4px;background:var(--bg);color:var(--soft);line-height:1}
+.ttd .hb .gk{position:absolute;left:0;bottom:2px;z-index:3;display:flex;align-items:center;gap:3px;padding:1px 4px 1px 2px;border-radius:4px;background:var(--bg);color:var(--soft);line-height:1;opacity:.8}
 .ttd .gk small{font-size:10px;font-weight:600}
 .ttd .hb .pk .gch{box-shadow:0 0 0 2px var(--bg)}
 .ttd .hb.gb .pk{line-height:0;margin-top:4px;transform:translate(-50%,0)}
-.ttd .hx{position:relative;height:22px;margin-top:6px;padding-top:5px;border-top:1px solid var(--rule);font-size:11px;color:var(--soft)}
+.ttd .hx{position:relative;height:18px;margin-top:4px;padding-top:5px;border-top:1px solid var(--rule);font-size:10.5px;color:var(--soft)}
 .ttd .hx span{position:absolute;top:5px;transform:translateX(-50%)}
 .ttd .hx span:first-child{transform:none}.ttd .hx span.end{transform:translateX(-100%)}
 
@@ -127,7 +129,7 @@ main{padding:0 18px 40px}
 
 /* charts */
 .chart{width:100%;height:auto}
-.chart text{font-family:var(--sans);font-size:9.2px;fill:var(--soft)}
+.chart text{font-family:var(--sans);font-size:9.5px;fill:var(--soft)}
 .chart text.b{font:500 12px var(--serif);letter-spacing:-.005em;fill:var(--ink)}
 .chart text.b .u{font:400 9px var(--sans)}
 .chart .u{font-weight:400;fill:var(--soft)}
@@ -135,31 +137,37 @@ main{padding:0 18px 40px}
 
 /* numbers grid and weather-type grid */
 .ng,.tg,.eg{display:grid;gap:1px;align-items:center}
-.eg .dh{text-align:center;font-size:11px;font-weight:600;color:var(--soft);padding-bottom:5px}.eg .dh.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
-.eg .rl{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;min-width:0}
-.eg .ec{height:26px;border-radius:1px;display:flex;align-items:center;justify-content:center;gap:1.5px}
+.ng{gap:2px}
+.eg .dh{text-align:center;font-size:11px;font-weight:500;color:var(--soft);padding-bottom:4px}.eg .dh.on{color:var(--ink);font-weight:700;box-shadow:inset 0 -2px 0 var(--ink)}
+.eg .rl{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;min-width:0;white-space:nowrap}
+.eg .ec{height:24px;border-radius:2px;display:flex;align-items:center;justify-content:center;gap:1.5px}
 .eg .ec.hi{background:var(--warnbg)}
 .eg .ec i{width:3px;height:11px;border-radius:1px;background:var(--rule)}
-.ng .dh,.tg .dh{text-align:center;font-size:11px;font-weight:600;color:var(--soft);padding-bottom:5px}
-.ng .dh.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
-.ng .rl,.tg .rl{font-size:12px;font-weight:600;line-height:1.05}
-.ng .rl small{display:block;font-weight:400;font-size:10px;color:var(--soft)}
-.ng .tile{height:26px;border-radius:1px;display:grid;place-items:center;font-size:11.5px;font-weight:600}
+.ng .dh,.tg .dh{text-align:center;font-size:11px;font-weight:500;color:var(--soft);padding-bottom:4px}
+.ng .dh.on{color:var(--ink);font-weight:700;box-shadow:inset 0 -2px 0 var(--ink)}
+.ng .rl,.tg .rl{font-size:12px;font-weight:600;line-height:1.15}
+.ng .rl small{display:block;font-weight:400;font-size:9.5px;margin-top:1px;color:var(--soft)}
+.ng .tile{height:24px;border-radius:2px;display:grid;place-items:center;font-size:11.5px;font-weight:600}
 .ng .tile.strong{color:var(--on-strong)}
 .tg{gap:1px 0}
-.tg .ic{display:grid;place-items:center;height:28px}
-.tg .ic.out{box-shadow:inset 0 0 0 1.5px var(--a2);border-radius:3px}
+.tg .ic{display:grid;place-items:center;height:26px}
+.tg .ic.out{box-shadow:inset 0 0 0 1.5px var(--a2);border-radius:2px}
 
 /* settings */
-#settings,#models-modal{position:fixed;inset:0;background:var(--bg);z-index:10;overflow:auto;display:none;padding:18px}
+#settings,#models-modal{position:fixed;inset:0;background:var(--bg);z-index:10;overflow:auto;display:none;padding:12px 18px 28px}
 #settings.open,#models-modal.open{display:block}
-#models-modal{padding-bottom:40px}
-#settings h2,#models-modal h2{margin:0;font:500 30px/1.1 var(--serif);letter-spacing:-.02em}
-#settings h3{margin:30px 0 4px;padding-top:12px;border-top:1px solid var(--ink);font:500 18px/1.2 var(--serif);color:var(--ink)}
+/* Models: each section opens on an ink rule, each chart on a hairline; the model key on a 3 + 2 grid */
+#models-body .sec{margin-top:16px;padding-top:0;border-top:0}
+#models-body .sec:has(svg.chart){margin-top:12px;padding-top:8px;border-top:1px solid var(--rule)}
+#models-body .sech{padding-top:10px;border-top:1px solid var(--ink)}
+#models-body > .legend:first-child{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:6px 18px;margin:8px 0 4px}
+#settings h2,#models-modal h2{margin:0;font:500 26px/1.1 var(--serif);letter-spacing:-.02em}
+#settings h3{margin:22px 0 4px;padding-top:10px;border-top:1px solid var(--ink);font:500 18px/1.2 var(--serif);color:var(--ink)}
 #settings input,#settings button:not(.icon):not(.link){font-size:15px;padding:8px 10px;border-radius:3px;border:1px solid var(--rule);background:var(--card);min-width:0}
 .sub{font-size:12px;color:var(--soft);margin-bottom:6px}
 .set-row.fc .grow{display:flex;flex-direction:column;gap:2px}
-.set-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--hair);font-size:15px}
+.set-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--hair);font-size:15px}
+#settings > .row + .set-row{border-bottom:0} /* the Forecast rule follows; one rule, not two */
 .switch{display:flex;align-items:center}
 /* Theme switch: moon (dark) on the left, sun (light) on the right; the thumb sits behind the active one. */
 .switch input{position:absolute;opacity:0;width:1px;height:1px}
@@ -170,30 +178,30 @@ main{padding:0 18px 40px}
 .switch input:checked+.track svg:last-child{color:var(--sun)}
 .switch input:checked+.track:after{left:31px}
 .switch input:focus-visible+.track{outline:2px solid var(--ink);outline-offset:2px}
-.city{display:flex;align-items:center;gap:6px;padding:12px 0;border-bottom:1px solid var(--hair);font-size:15px}
+.city{display:flex;align-items:center;gap:6px;padding:9px 0;border-bottom:1px solid var(--hair);font-size:15px}
 .city .n{flex:1;min-width:0;display:flex;flex-direction:column}
 .city .rg{font-size:11.5px;color:var(--soft)}
-.city .pill{font-size:12px;font-weight:600;letter-spacing:.02em;text-transform:none;color:var(--ink);background:var(--faint);padding:3px 8px;border-radius:3px}
-.city .link{font-size:12px}
+.city .pill{font-size:12px;font-weight:500;color:var(--soft)}
+.city .link{font-size:12px;color:var(--soft)}
 .city button.icon:disabled{opacity:.3}
 .add-row{margin-top:12px}
 #addmsg{margin-top:6px;min-height:1.4em} /* room kept for the message so the list below doesn't jump */
-@media (prefers-reduced-motion:reduce){.track,.track:after,.col{transition:none}.skel i{animation:none}.col:active{transform:none}}
+@media (prefers-reduced-motion:reduce){.track,.track:after{transition:none}.skel i{animation:none}}
 
-/* Missing data: models that don't reach a day, hours with no values */
-.cov{margin-left:8px;padding:1px 6px;border-radius:3px;background:var(--faint);color:var(--soft);font:500 11.5px var(--sans)}
+/* Missing data: hours with no values */
 .ttd .hb i.na{background:repeating-linear-gradient(135deg,var(--faint) 0 2px,transparent 2px 4px);height:100%}
 .empty{padding:32px 16px;text-align:center;color:var(--soft)}
 
 /* Loading and failure, before any forecast is saved for the place */
-.skel i{display:block;border-radius:6px;background:var(--rule);animation:pulse 1.2s ease-in-out infinite alternate}
+.skel i{display:block;border-radius:2px;background:var(--rule);animation:pulse 1.2s ease-in-out infinite alternate}
 .skel .wk{pointer-events:none}
-.skel .col{gap:9px;padding-top:12px;height:177px}
-.skel .col i{width:36px;height:12px}.skel .col i.ic{width:38px;height:30px;border-radius:15px}.skel .col i.ch{width:34px;height:22px;border-radius:11px;margin-top:auto}
+/* skeleton columns shaped like the real ones: weekday, icon, temperatures, rain, gust chip */
+.skel .col{gap:8px;padding:14px 8px}
+.skel .col i{width:36px;height:12px}.skel .col i:first-child{width:40px;height:13px}.skel .col i.ic{width:32px;height:32px;border-radius:50%}.skel .col i.ch{width:30px;height:20px;border-radius:3px}
 .sk-day{margin-top:18px;display:grid;gap:12px}
 .sk-day i{height:14px}.sk-day i.w40{width:40%;height:11px}
 @keyframes pulse{from{opacity:.45}to{opacity:1}}
-.msg{margin-top:24px;padding:20px 16px;border:1px solid var(--rule);border-radius:3px;background:var(--card);text-align:center}
+.msg{margin-top:24px;padding:18px 0 0;border-top:1px solid var(--rule);text-align:left}
 .msg-t{margin:0 0 4px;font:500 19px/1.2 var(--serif)}
 .msg .sub{margin:0}
 .btn{margin-top:14px;padding:9px 18px;border-radius:3px;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px}

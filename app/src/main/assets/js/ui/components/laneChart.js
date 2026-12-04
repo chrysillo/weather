@@ -13,9 +13,9 @@ import { weekTempRange } from "./weekColumns.js";
 /** @typedef {{ title: string, unit: string, height: number, lo: number, hi: number, ticks: number[], draw: Draw, thresholds?: [number, string, string][] }} Lane */
 
 export const W = 332; // drawing width; the SVG scales to the screen
-const LEFT = 26, GAP = 42; // GAP leaves each lane's title its own line, clear of the lane above and its own top tick
+const LEFT = 26, GAP = 32; // GAP leaves each lane's title its own line, clear of the lane above and its own top tick
 /** Week chart layout: room for weekday and icon above. */
-const WEEK_TOP = 58, WEEK_FOOT = 6;
+const WEEK_TOP = 54, WEEK_FOOT = 6;
 const MARK_SHARE = 0.55; // range marks and bars take this share of a day column's width
 
 /** Runs of consecutive days that have a value, as [index, value] pairs. A model with no data on a day breaks its line.
@@ -58,16 +58,16 @@ export function laneChart(days, lanes, o) {
   let y0 = o.top ?? 14, s = "";
   for (const ln of lanes) {
     const y = (/** @type {number} */ v) => y0 + ln.height - ((v - ln.lo) / (ln.hi - ln.lo)) * ln.height;
-    s += `<text class="b" x="0" y="${y0 - 13}">${esc(ln.title)} <tspan class="u">${esc(ln.unit)}</tspan></text>`;
+    s += `<text class="b" x="0" y="${y0 - 12}">${esc(ln.title)} <tspan class="u">${esc(ln.unit)}</tspan></text>`;
     for (const v of ln.ticks) s += `<line x1="${LEFT}" x2="${W}" y1="${y(v)}" y2="${y(v)}" class="grid"/><text x="${LEFT - 4}" y="${y(v) + 3}" text-anchor="end">${v}</text>`;
     // A threshold past the lane's axis (heavy rain on a week topping out at 10 mm) would draw over the lane above.
-    for (const [v, label, col] of (ln.thresholds ?? []).filter(([v]) => v >= ln.lo && v <= ln.hi)) s += `<line x1="${LEFT}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="${col}" stroke-dasharray="3 2.5"/><text x="${W}" y="${y(v) - 2.5}" text-anchor="end" style="fill:${col};font-weight:600">${esc(label)}</text>`;
+    for (const [v, label, col] of (ln.thresholds ?? []).filter(([v]) => v >= ln.lo && v <= ln.hi)) s += `<line x1="${LEFT}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="${col}" stroke-dasharray="3 2.5"/><text x="${W}" y="${y(v) + (label === "strong" ? 9 : -2.5)}" text-anchor="end" style="fill:${col};font-weight:600">${esc(label)}</text>`;
     s += ln.draw(y, x);
     y0 += ln.height + GAP;
   }
   y0 -= GAP;
   const H = y0 + (o.footHeight ?? 0);
-  const band = o.selected != null && o.selected >= 0 ? `<rect x="${LEFT + cw * o.selected}" y="0" width="${cw}" height="${H}" rx="4" fill="var(--faint)"/>` : "";
+  const band = o.selected != null && o.selected >= 0 ? `<rect x="${LEFT + cw * o.selected}" y="0" width="${cw}" height="${H}" rx="0" fill="var(--sel)"/>` : "";
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label)}">${band}${s}${o.head ? o.head(x) : ""}${o.foot ? o.foot(x, y0) : ""}</svg>`;
 }
 
@@ -102,19 +102,19 @@ export function weekLanes(days, selected) {
   };
   /** @type {Lane[]} */
   const lanes = [
-    { title: "Temperature", unit: "°C", height: 92, lo, hi, ticks: [...new Set([lo, 0, 10, hi])].filter((v) => v >= lo && v <= hi),
+    { title: "Temperature", unit: "°C", height: 76, lo, hi, ticks: [...new Set([lo, 0, 10, hi])].filter((v) => v >= lo && v <= hi),
       draw: tempLines },
-    { title: "Rain", unit: "mm", height: 50, lo: 0, hi: rainHi, ticks: [0, rainHi / 2, rainHi], thresholds: [[LIMITS.heavyRain, `heavy ${LIMITS.heavyRain}`, "var(--r3)"]],
+    { title: "Rain", unit: "mm", height: 40, lo: 0, hi: rainHi, ticks: [0, rainHi / 2, rainHi], thresholds: [[LIMITS.heavyRain, `heavy ${LIMITS.heavyRain}`, "var(--r3)"]],
       draw: (y, x) => days.map((d, i) => bar(x(i), y, d.rain.avg, rainColor(dayRainLevel(d.rain.avg)), mw)).join("") },
-    ...(days.some(hasSnow) ? [/** @type {Lane} */ ({ title: "Snow", unit: "cm", height: 30, lo: 0, hi: snowHi, ticks: [0, snowHi],
+    ...(days.some(hasSnow) ? [/** @type {Lane} */ ({ title: "Snow", unit: "cm", height: 26, lo: 0, hi: snowHi, ticks: [0, snowHi],
       draw: (y, x) => days.map((d, i) => !hasSnow(d) ? "" : bar(x(i), y, d.snow.avg, "var(--snow)", mw)).join("") })] : []),
-    { title: "Gusts", unit: "mph", height: 50, lo: 0, hi: gustHi, ticks: [0, gustHi / 3, (gustHi * 2) / 3, gustHi],
+    { title: "Gusts", unit: "mph", height: 48, lo: 0, hi: gustHi, ticks: [0, gustHi / 3, (gustHi * 2) / 3, gustHi],
       // Only the levels the average gusts reach.
       thresholds: /** @type {[number, string, string][]} */ ([[LIMITS.gustStrong, "strong", "var(--g1)"], [LIMITS.gustGale, "gale", "var(--g2)"]])
         .filter(([v]) => days.some((d) => (d.gusts.avg ?? 0) >= v)),
       draw: (y, x) => days.map((d, i) => bar(x(i), y, d.gusts.avg, gustFill(d.gusts.avg), mw)).join("") },
-    { title: "Cloud", unit: "%", height: 50, lo: 0, hi: AXES.cloud, ticks: [0, AXES.cloud], draw: cloudRange },
-    { title: "Sunshine", unit: "hours", height: 50, lo: 0, hi: sunHi, ticks: [0, sunHi],
+    { title: "Cloud", unit: "%", height: 40, lo: 0, hi: AXES.cloud, ticks: [0, AXES.cloud], draw: cloudRange },
+    { title: "Sunshine", unit: "hours", height: 40, lo: 0, hi: sunHi, ticks: [0, sunHi],
       draw: (y, x) => days.map((d, i) => bar(x(i), y, d.sunshine.avg, "var(--sun)", mw)).join("") },
   ];
   return laneChart(days, lanes, {
@@ -130,10 +130,10 @@ const SPREAD_FILL = ["var(--faint)", "var(--a1)", "var(--a2)"];
  * @param {DaySummary[]} days @param {{ key: "tempMax"|"tempMin"|"rain"|"snow"|"gusts"|"cloud"|"sunshine", title: string, unit: string, lo: number, hi: number, ticks: number[], thresholds?: [number, string, string][], spread?: (d: DaySummary) => number }} o */
 export function smallMultiple(days, o) {
   const s = (/** @type {DaySummary} */ d) => d[o.key];
-  return laneChart(days, [{ title: o.title, unit: o.unit, height: 64, lo: o.lo, hi: o.hi, ticks: o.ticks, thresholds: o.thresholds,
+  return laneChart(days, [{ title: o.title, unit: o.unit, height: 52, lo: o.lo, hi: o.hi, ticks: o.ticks, thresholds: o.thresholds,
     draw: (y, x) => brokenBand(days.map(s), x, y, `fill="var(--ink)" opacity=".07"`)
       + MODELS.map((m) => brokenLine(days.map((d) => s(d).models[m.id]), x, y, `stroke="${m.color}" stroke-width="1.6" stroke-linejoin="round"`)).join("") }], {
-    top: 22, footHeight: o.spread ? 14 : 4, label: `${o.title} for each model`,
-    foot: o.spread ? (x, y0) => days.map((d, i) => `<rect x="${x(i) - (W - LEFT) / days.length / 2 + 2}" y="${y0 + 6}" width="${(W - LEFT) / days.length - 4}" height="5" rx="2" fill="${SPREAD_FILL[Math.max(0, /** @type {(d: DaySummary) => number} */ (o.spread)(d))]}"/>`).join("") : undefined,
+    top: 18, footHeight: o.spread ? 14 : 4, label: `${o.title} for each model`,
+    foot: o.spread ? (x, y0) => days.map((d, i) => `<rect x="${x(i) - (W - LEFT) / days.length / 2 + 2}" y="${y0 + 6}" width="${(W - LEFT) / days.length - 4}" height="4" rx="0" fill="${SPREAD_FILL[Math.max(0, /** @type {(d: DaySummary) => number} */ (o.spread)(d))]}"/>`).join("") : undefined,
   });
 }
