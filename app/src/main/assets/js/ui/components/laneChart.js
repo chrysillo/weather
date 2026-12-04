@@ -61,7 +61,8 @@ export function laneChart(days, lanes, o) {
     const y = (/** @type {number} */ v) => y0 + ln.height - ((v - ln.lo) / (ln.hi - ln.lo)) * ln.height;
     s += `<text class="b" x="0" y="${y0 - 6}">${esc(ln.title)} <tspan class="u">${esc(ln.unit)}</tspan></text>`;
     for (const v of ln.ticks) s += `<line x1="${LEFT}" x2="${W}" y1="${y(v)}" y2="${y(v)}" class="grid"/><text x="${LEFT - 4}" y="${y(v) + 3}" text-anchor="end">${v}</text>`;
-    for (const [v, label, col] of ln.thresholds ?? []) s += `<line x1="${LEFT}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="${col}" stroke-dasharray="3 2.5"/><text x="${W}" y="${y(v) - 2.5}" text-anchor="end" style="fill:${col};font-weight:600">${esc(label)}</text>`;
+    // A threshold past the lane's axis (heavy rain on a week topping out at 10 mm) would draw over the lane above.
+    for (const [v, label, col] of (ln.thresholds ?? []).filter(([v]) => v >= ln.lo && v <= ln.hi)) s += `<line x1="${LEFT}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="${col}" stroke-dasharray="3 2.5"/><text x="${W}" y="${y(v) - 2.5}" text-anchor="end" style="fill:${col};font-weight:600">${esc(label)}</text>`;
     s += ln.draw(y, x);
     y0 += ln.height + GAP;
   }

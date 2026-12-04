@@ -2,12 +2,13 @@
 // Through the day: one chart of the selected day's 24 hours. A weather icon every three hours along the top, then bars
 // from one shared baseline: above it rain in wet hours (the wettest labelled) and sun in dry daylight hours (the day's
 // sunshine total shared out by how clear each hour is, since there is no hourly sunshine), and gusts hanging below it, coloured by
-// strength (the strongest as a chip), and the hours along the bottom as the x axis. Faint dashes mark every six hours
-// and the gale gust level.
-import { gustColor, rainColor, rateLevel } from "../scales.js";
-import { AXES, LIMITS } from "../../config/constants.js";
+// strength (green for light wind, deepening towards "strong", then orange and red; the strongest as a chip; a wind icon and "mph" name the lane), and the hours
+// along the bottom as the x axis. A line over the rain lane follows the temperature, its high and low labelled. Faint
+// dashes mark every six hours, and the gale gust level (labelled) on days that reach it; on today a solid dash marks the time now.
+import { gustColor, gustLevel, rainColor, rateLevel } from "../scales.js";
+import { AXES, LIMITS, TIMEZONE } from "../../config/constants.js";
 import { weatherIcon, hoursIcon } from "../weatherIcons.js";
-import { gustChip } from "../glyphs.js";
+import { gustChip, lineIcon } from "../glyphs.js";
 import { mm } from "../format.js";
 import { majorityOf } from "../../data/codes.js";
 /** @typedef {import("../../types.js").DaySummary} DaySummary */
@@ -31,6 +32,20 @@ export function daylight(date) {
   const offset = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "numeric", hourCycle: "h23" }).format(Date.UTC(y, m - 1, d, 12))) - 12;
   return [NOON_UTC + offset - half, NOON_UTC + offset + half];
 }
+/** Gust bar colour: light wind in green, fainter the lighter it is (grey would read as cloud), then the strong and gale colours.
+ * @param {number} v mph @returns {string} */
+export const windStyle = (v) => gustLevel(v)
+  ? `background:${gustColor(v)}`
+  : `background:var(--wind);opacity:${Math.min(0.9, Math.max(0.3, v / LIMITS.gustStrong)).toFixed(2)}`;
+
+/** Hours since midnight, UK time, if `now` falls on `date`; otherwise null. @param {string} date @param {Date} now */
+export function hourNow(date, now) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: TIMEZONE, year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(now).map((q) => [q.type, q.value]));
+  return `${p.year}-${p.month}-${p.day}` === date ? Number(p.hour) + Number(p.minute) / 60 : null;
+}
+
+const TEMP_BAND = [12, 88]; // % of the rain lane's height the temperature line spans, low to high
 const NIGHT = (/** @type {number} */ h) => h < 6 || h >= 18;
 
 /**
@@ -65,8 +80,8 @@ function peakAt(vs) {
   return best;
 }
 
-/** @param {DaySummary} d */
-export function throughDay(d) {
+/** @param {DaySummary} d @param {Date} [now] */
+export function throughDay(d, now = new Date()) {
   const n = d.hours.length || 24;
   const x = (/** @type {number} */ h) => ((h + 0.5) / n) * 100; // centre of hour h, % of the width
   const max = Math.max(BAR_FLOOR, ...d.hours.map((h) => h.rain ?? 0));
@@ -92,7 +107,7 @@ export function throughDay(d) {
   const gustPx = (/** @type {number} */ v) => Math.max(3, Math.round((v / gustMax) * GUST_PX));
   const gustBar = (/** @type {HourSummary} */ h) => h.gust == null
     ? `<i class="na" style="height:100%"></i>`
-    : `<i style="height:${gustPx(h.gust)}px;background:${gustColor(h.gust)}"></i>`;
+    : `<i style="height:${gustPx(h.gust)}px;${windStyle(h.gust)}"></i>`;
 
   const icons = [];
   for (let from = 0; from < n; from += STEP) {
@@ -104,19 +119,43 @@ export function throughDay(d) {
     ? `<span class="pk" style="left:${x(wet)}%;bottom:${height(wetRain)}%">${mm(wetRain)}<small> mm</small></span>` : "";
   const windyGust = windy >= 0 ? d.hours[windy].gust ?? 0 : 0;
   const gustPeak = windy >= 0 ? `<span class="pk" style="left:${x(windy)}%;top:${gustPx(windyGust)}px">${gustChip(windyGust)}</span>` : "";
-  const gustLane = Math.max(gustPx(LIMITS.gustGale) + 2, windy >= 0 ? gustPx(windyGust) + CHIP_PX : 0);
+  const gale = d.hours.some((h) => (h.gust ?? 0) >= LIMITS.gustGale);
+  const gustLane = Math.max(gale ? gustPx(LIMITS.gustGale) + 2 : 0, windy >= 0 ? gustPx(windyGust) + CHIP_PX : 0);
   const guides = TICKS.slice(1, -1).map((t) => `<b class="vg" style="left:${(t / 24) * 100}%"></b>`).join("");
   // The gale level as a red dash (orange bars already say "strong"), so a bar past it reads as a gale without a label.
-  const levels = [LIMITS.gustGale]
-    .map((v) => `<b class="hg" style="top:${gustPx(v)}px;border-color:${gustColor(v)}"></b>`).join("");
-  const ticks = TICKS.map((t) => `<span style="left:${(t / 24) * 100}%">${String(t).padStart(2, "0")}</span>`).join("");
+  const levels = gale
+    ? `<b class="hg" style="top:${gustPx(LIMITS.gustGale)}px;border-color:${gustColor(LIMITS.gustGale)}"><span style="color:${gustColor(LIMITS.gustGale)}">gale</span></b>` : "";
+  // Temperature: a line on its own scale (the day's low to high) across the rain lane, in dark blue (temperature colours would clash with the sun and wind bars).
+  const temps = d.hours.map((h) => h.temp);
+  const known = /** @type {number[]} */ (temps.filter((t) => t != null));
+  let tempLine = "";
+  if (known.length > 1) {
+    const lo = Math.min(...known), hi = Math.max(...known), span = Math.max(1, hi - lo);
+    const ty = (/** @type {number} */ t) => 100 - (TEMP_BAND[0] + ((t - lo) / span) * (TEMP_BAND[1] - TEMP_BAND[0]));
+    /** @type {string[][]} */
+    const runs = [];
+    /** @type {string[]} */
+    let cur = [];
+    temps.forEach((t, i) => { if (t == null) { if (cur.length) runs.push(cur); cur = []; } else cur.push(`${x(i).toFixed(2)},${ty(t).toFixed(1)}`); });
+    if (cur.length) runs.push(cur);
+    const hiAt = peakAt(temps), loAt = peakAt(temps.map((t) => (t == null ? null : -t)));
+    const label = (/** @type {number} */ i, /** @type {boolean} */ top) => `<span class="tl${top ? "" : " lo"}" style="left:${Math.min(94, Math.max(6, x(i)))}%;bottom:${100 - ty(/** @type {number} */ (temps[i]))}%">${Math.round(/** @type {number} */ (temps[i]))}°</span>`;
+    tempLine = `<svg class="tln" viewBox="0 0 100 100" preserveAspectRatio="none">`
+      + runs.map((r) => `<polyline points="${r.join(" ")}"/>`).join("") + `</svg>`
+      + (hi - lo >= 1 ? label(hiAt, true) + label(loAt, false) : label(hiAt, true));
+  }
+  const at = hourNow(d.date, now);
+  const nowPct = at == null ? null : (at / 24) * 100;
+  const nowLine = nowPct == null ? "" : `<b class="now" style="left:${nowPct}%"></b>`;
+  const ticks = TICKS.filter((t) => at == null || t === 0 || t === 24 || Math.abs(t - at) > 1.5).map((t) => `<span style="left:${(t / 24) * 100}%">${String(t).padStart(2, "0")}</span>`).join("")
+    + (nowPct == null ? "" : `<span class="nw" style="left:${Math.min(92, Math.max(8, nowPct))}%">now</span>`);
 
   return `<div class="sech"><span class="lbl">Through the day</span></div>
     <div class="ttd" aria-hidden="true">
       <div class="wxr">${icons.join("")}</div>
-      <div class="plot">${guides}
-        <div class="hb">${d.hours.map(skyBar).join("")}${rainPeak}</div>
-        <div class="hb gb" style="height:${gustLane}px">${levels}${d.hours.map(gustBar).join("")}${gustPeak}</div>
+      <div class="plot">${guides}${nowLine}
+        <div class="hb">${d.hours.map(skyBar).join("")}${tempLine}${rainPeak}</div>
+        <div class="hb gb" style="height:${gustLane}px">${levels}${d.hours.map(gustBar).join("")}${gustPeak}<span class="gk">${lineIcon("wind", 13, "var(--soft)", 2)}<small>mph</small></span></div>
       </div>
       <div class="hx">${ticks}</div>
     </div>`;

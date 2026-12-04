@@ -14,7 +14,7 @@ const fill = (n, v) => Object.fromEntries(ids.map((id) => [id, Array(n).fill(v)]
  */
 export function makeForecast(o = {}) {
   const dailyBase = { tempMax: 10, tempMin: 4, rain: 1, snow: 0, gusts: 40, weatherCode: 3, sunshine: 2, ...o.daily };
-  const hourlyBase = { rain: 0, cloud: 80, gusts: 30, pressure: 1010, cape: 0, visibility: 20, snow: 0, weatherCode: 3, ...o.hourly };
+  const hourlyBase = { temp: 10, rain: 0, cloud: 80, gusts: 30, pressure: 1010, cape: 0, visibility: 20, snow: 0, weatherCode: 3, ...o.hourly };
   const daily = Object.fromEntries(Object.entries(dailyBase).map(([k, v]) => [k, fill(DAYS.length, v)]));
   const hourly = Object.fromEntries(Object.entries(hourlyBase).map(([k, v]) => [k, fill(HOURS.length, v)]));
   for (const [id, n] of Object.entries(o.endAfterDay ?? {})) {

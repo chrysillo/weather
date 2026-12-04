@@ -5,7 +5,7 @@ import { summarise } from "../../main/assets/js/data/summary.js";
 import { isFogCode } from "../../main/assets/js/data/codes.js";
 import { LIMITS, MODELS } from "../../main/assets/js/config/constants.js";
 import { hoursIcon } from "../../main/assets/js/ui/weatherIcons.js";
-import { throughDay, daylight } from "../../main/assets/js/ui/components/throughDay.js";
+import { throughDay, daylight, hourNow, windStyle } from "../../main/assets/js/ui/components/throughDay.js";
 import { dayPanel } from "../../main/assets/js/ui/components/dayPanel.js";
 import { makeForecast } from "./fixtures.js";
 
@@ -114,6 +114,40 @@ test("a dry day has no rain label; the strongest gust gets one chip", () => {
   const chips = html.split('<div class="hb gb"')[1].match(/class="pk"/g) ?? [];
   assert.equal(chips.length, 1);
   assert.ok(html.includes(">55<"));
+});
+
+test("the temperature line labels the day's high and low", () => {
+  const f = makeForecast();
+  for (const id of ids) f.hourly.temp[id] = f.hourly.temp[id].map((_, k) => 4 + (k % 24 === 14 ? 9 : k % 24 === 5 ? -3 : 0));
+  const html = throughDay(summarise(f)[0]);
+  assert.equal((html.match(/<polyline/g) ?? []).length, 1);
+  assert.match(html, /class="tl"[^>]*>13°/);
+  assert.match(html, /class="tl lo"[^>]*>1°/);
+});
+
+test("light wind is green, strong and gale keep their colours", () => {
+  assert.match(windStyle(10), /var\(--wind\)/);
+  assert.match(windStyle(LIMITS.gustStrong), /var\(--g1\)/);
+  assert.match(windStyle(LIMITS.gustGale), /var\(--g2\)/);
+});
+
+test("the time now shows on today only, in UK time", () => {
+  assert.equal(hourNow("2026-07-01", new Date(Date.UTC(2026, 6, 1, 13, 30))), 14.5); // BST
+  assert.equal(hourNow("2026-12-01", new Date(Date.UTC(2026, 11, 1, 13, 30))), 13.5);
+  assert.equal(hourNow("2026-12-02", new Date(Date.UTC(2026, 11, 1, 13, 30))), null);
+  const days = summarise(makeForecast());
+  const now = new Date(Date.UTC(2026, 10, 30, 12, 0));
+  assert.match(throughDay(days[0], now), /class="now" style="left:50%"/);
+  assert.match(throughDay(days[0], now), />now</);
+  assert.ok(!throughDay(days[0], now).includes(">12<"), "the 12 tick gives way to now");
+  assert.ok(!throughDay(days[1], now).includes('class="now"'));
+});
+
+test("the gale line shows, labelled, only on days a gust reaches gale", () => {
+  assert.ok(!throughDay(summarise(makeForecast())[0]).includes('class="hg"'));
+  const f = makeForecast();
+  setHour(f, "gusts", 15, LIMITS.gustGale + 3);
+  assert.match(throughDay(summarise(f)[0]), /class="hg"[^>]*><span[^>]*>gale</);
 });
 
 test("hours with no data draw as missing, not as zero", () => {

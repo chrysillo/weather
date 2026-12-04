@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { summarise } from "../../main/assets/js/data/summary.js";
-import { brokenLine } from "../../main/assets/js/ui/components/laneChart.js";
+import { brokenLine, weekLanes } from "../../main/assets/js/ui/components/laneChart.js";
 import { dayIcon, hoursIcon } from "../../main/assets/js/ui/weatherIcons.js";
 import { weekday, longDate } from "../../main/assets/js/ui/format.js";
 import { makeForecast } from "./fixtures.js";
@@ -43,4 +43,11 @@ test("thunder only some models see doesn't change the day icon", async () => {
   f.daily.weatherCode.ecmwf = f.daily.weatherCode.ecmwf.map(() => 95);
   f.daily.weatherCode.icon = f.daily.weatherCode.icon.map(() => 95);
   assert.equal(dayIcon(summarise(f)[0]), "thunder");
+});
+
+test("the heavy rain line only shows when the rain axis reaches it", () => {
+  const dry = summarise(makeForecast({ daily: { rain: 2 } }));
+  assert.ok(!weekLanes(dry, "range", 0).includes(">heavy "));
+  const wet = summarise(makeForecast({ daily: { rain: 18 } }));
+  assert.ok(weekLanes(wet, "range", 0).includes(">heavy "));
 });

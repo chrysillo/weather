@@ -44,11 +44,11 @@ test("every week column has one precipitation line; snow takes the rain's place 
   assert.ok(cols[0].includes(">3.0<"));
 });
 
-test("a dry day reads Dry in the week strip", async () => {
+test("a dry day shows its rain number, not a word, in the week strip", async () => {
   const { weekColumns } = await import("../../main/assets/js/ui/components/weekColumns.js");
   const { makeForecast } = await import("./fixtures.js");
   const cols = weekColumns(summarise(makeForecast({ daily: { rain: 0 } })), 0).split("<button").slice(1);
-  assert.ok(cols.every((c) => c.includes(">Dry<")));
+  assert.ok(cols.every((c) => !c.includes("Dry") && /class="rn"[^>]*>0</.test(c)));
 });
 
 test("the forecast tab lists only events most models agree on; the models tab shows the rest", async () => {

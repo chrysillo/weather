@@ -43,14 +43,14 @@ export function fillIcons(root) {
   });
 }
 
-/** Ordinary gusts in grey that deepens with speed, in two bands so the number never sits on a mid grey that neither dark
- * nor light text reads on: light greys with --ink text, then deep greys (--g0-deep) with --on-g0-deep text as they near "strong".
+/** Ordinary gusts in green that deepens with speed, in two bands so the number never sits on a mid green that neither dark
+ * nor light text reads on: light greens with --ink text, then deep greens (--g0-deep) with --on-g0-deep text as they near "strong".
  * @param {number} t 0..1 of the way to "strong" */
 const gustRamp = (t) => t < 0.6
-  ? `background:color-mix(in oklab,var(--g0) ${Math.round(12 + 50 * t)}%,var(--card));color:var(--ink)`
+  ? `background:color-mix(in oklab,var(--wind) ${Math.round(12 + 50 * t)}%,var(--card));color:var(--ink)`
   : `background:color-mix(in oklab,var(--g0-deep) ${Math.round(80 + 50 * (t - 0.6))}%,var(--card));color:var(--on-g0-deep)`;
 
-/** Gust value on a pill: grey that deepens with speed, then solid orange (strong) or red (gale). @param {number|null} v */
+/** Gust value on a pill: green that deepens with speed, then solid orange (strong) or red (gale). @param {number|null} v */
 export function gustChip(v) {
   const level = gustLevel(v);
   const style = level

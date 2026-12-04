@@ -27,7 +27,7 @@ function codeVotes(codes, k) {
 
 /** @param {Forecast} f @returns {HourSummary[]} */
 function hourly(f) {
-  const { rain, cloud, gusts, snow, weatherCode, visibility } = f.hourly;
+  const { temp, rain, cloud, gusts, snow, weatherCode, visibility } = f.hourly;
   /** Models that call fog in hour k (a fog code, or visibility under the fog limit), and how many could. @param {number} k */
   const fogAt = (k) => {
     const could = MODELS.filter((m) => weatherCode?.[m.id]?.[k] != null || visibility?.[m.id]?.[k] != null);
@@ -36,6 +36,7 @@ function hourly(f) {
   };
   return f.hours.map((t, k) => ({
     t,
+    temp: avgAt(temp ?? {}, k),
     rain: avgAt(rain, k), rainMin: minAt(rain, k), rainMax: maxAt(rain, k),
     wet: Object.values(rain).filter((a) => (a?.[k] ?? 0) >= LIMITS.rainLight).length,
     cloud: avgAt(cloud, k),

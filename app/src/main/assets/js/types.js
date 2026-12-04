@@ -6,14 +6,14 @@
 /** @typedef {{ id: ModelId, name: string, short: string, color: string }} Model */
 
 /** @typedef {"tempMax"|"tempMin"|"rain"|"snow"|"gusts"|"weatherCode"|"sunshine"} DailyKey */
-/** @typedef {"rain"|"cloud"|"gusts"|"pressure"|"cape"|"visibility"|"snow"|"weatherCode"} HourlyKey */
+/** @typedef {"temp"|"rain"|"cloud"|"gusts"|"pressure"|"cape"|"visibility"|"snow"|"weatherCode"} HourlyKey */
 
 /** Values per model; only models that returned data are present. @typedef {Partial<Record<ModelId, (number|null)[]>>} ModelSeries */
 
 // ---- App shapes ----
 
 /** Normalised forecast used by every view, whatever the provider. Dates are "YYYY-MM-DD", hours "YYYY-MM-DDTHH:00", UK local time.
- * Units: °C, mm, cm (snow), mph (gusts), % (cloud), hours (sunshine), hPa, J/kg (CAPE), km (visibility); weather codes are WMO 4677.
+ * Units: °C (temp), mm, cm (snow), mph (gusts), % (cloud), hours (sunshine), hPa, J/kg (CAPE), km (visibility); weather codes are WMO 4677.
  * @typedef {{ days: string[], hours: string[], daily: Record<DailyKey, ModelSeries>, hourly: Record<HourlyKey, ModelSeries> }} Forecast */
 
 /** @typedef {{ name: string, admin1?: string, latitude: number, longitude: number, here?: boolean }} Place */
@@ -32,7 +32,7 @@
 
 /** Model-average hourly values plus the spread across models; null where no model has data. "wet" counts models with rain that hour;
  * "fog" counts models that call fog (a fog code, or visibility under LIMITS.fogVisibility) out of "fogOf" that could.
- * @typedef {{ t: string, rain: number|null, rainMin: number|null, rainMax: number|null, wet: number, cloud: number|null,
+ * @typedef {{ t: string, temp: number|null, rain: number|null, rainMin: number|null, rainMax: number|null, wet: number, cloud: number|null,
  *   gust: number|null, gustMin: number|null, gustMax: number|null, snow: number|null, codes: CodeVotes,
  *   fog: number, fogOf: number }} HourSummary */
 

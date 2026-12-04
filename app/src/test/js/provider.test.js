@@ -9,7 +9,7 @@ import { shiftToToday } from "../../main/assets/js/providers/openMeteo/index.js"
 import { normaliseForecast } from "../../main/assets/js/providers/openMeteo/normalise.js";
 
 const DAILY = ["tempMax", "tempMin", "rain", "snow", "gusts", "weatherCode", "sunshine"];
-const HOURLY = ["rain", "cloud", "gusts", "pressure", "cape", "visibility", "snow", "weatherCode"];
+const HOURLY = ["temp", "rain", "cloud", "gusts", "pressure", "cape", "visibility", "snow", "weatherCode"];
 const APP_MODELS = new Set(MODELS.map((m) => m.id));
 
 /** Checks a Forecast against the contract in types.js. */

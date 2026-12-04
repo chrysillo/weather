@@ -21,13 +21,12 @@ export function weekTempRange(days) {
 /** @param {DaySummary[]} days @param {number} selected index of the selected day; columns carry data-day for selection */
 export function weekColumns(days, selected) {
   // One precipitation line per column, so the rows stay level across the week: snow takes the rain's place on a snow day
-  // (that day's rain is still on the selected-day panel), and a dry day says so.
+  // (that day's rain is still on the selected-day panel); a dry day shows its number like any other.
   const snowy = (/** @type {DaySummary} */ d) => (d.snow.avg ?? 0) >= LIMITS.snow;
   /** @param {DaySummary} d */
   const precip = (d) => {
     if (snowy(d)) return `<span class="rn" style="color:var(--snow)">${num(d.snow.avg, 1)}<small> cm</small></span>`;
     const level = dayRainLevel(d.rain.avg);
-    if (d.rain.avg != null && d.rain.avg < 0.05) return `<span class="rn dry">Dry</span>`;
     return `<span class="rn" style="color:${level ? rainColor(Math.max(2, level)) : "var(--soft)"}">${mm(d.rain.avg)}</span>`;
   };
   const cols = days.map((d, i) => {
