@@ -1,6 +1,5 @@
 // @ts-check
-// Stacked chart lanes sharing one day axis. "range" mode draws the lowest-to-highest model band with a line at the average;
-// "models" mode draws one dot per model, each model in a fixed slot of the day column.
+// Stacked chart lanes sharing one day axis. The week lanes draw model averages; small multiples draw one line per model.
 import { AXES, LIMITS, MODELS } from "../../config/constants.js";
 import { dayRainLevel, gustAxis, hasSnow, rainAxis, rainColor, snowAxis, sunAxis, tempColor } from "../scales.js";
 import { weatherIcon, dayIcon } from "../weatherIcons.js";
@@ -17,7 +16,6 @@ export const W = 332; // drawing width; the SVG scales to the screen
 const LEFT = 26, GAP = 42; // GAP leaves each lane's title its own line, clear of the lane above and its own top tick
 /** Week chart layout: room for weekday and icon above. */
 const WEEK_TOP = 58, WEEK_FOOT = 6;
-const SLOT = 3.4; // spacing of model dots within a day column
 const MARK_SHARE = 0.55; // range marks and bars take this share of a day column's width
 
 /** Runs of consecutive days that have a value, as [index, value] pairs. A model with no data on a day breaks its line.
@@ -73,23 +71,14 @@ export function laneChart(days, lanes, o) {
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label)}">${band}${s}${o.head ? o.head(x) : ""}${o.foot ? o.foot(x, y0) : ""}</svg>`;
 }
 
-/** One dot per model in fixed slots, centred on the column whatever the number of models. @param {number} x @param {(v: number) => number} y @param {Stat} s */
-export const modelDots = (x, y, s, hollow = false) => MODELS.map((m, k) => {
-  const v = s.models[m.id];
-  if (v == null) return "";
-  const cx = (x + (k - (MODELS.length - 1) / 2) * SLOT).toFixed(1), cy = y(v).toFixed(1);
-  return hollow ? `<circle cx="${cx}" cy="${cy}" r="2.2" fill="var(--bg)" stroke="${m.color}" stroke-width="1.3"/>` : `<circle cx="${cx}" cy="${cy}" r="2.5" fill="${m.color}"/>`;
-}).join("");
 const bar = (/** @type {number} */ x, /** @type {(v: number) => number} */ y, /** @type {number|null} */ v, /** @type {string} */ color, w = 14) =>
   v == null ? "" : `<rect x="${x - w / 2}" y="${y(v)}" width="${w}" height="${Math.max(0, y(0) - y(v))}" rx="2" fill="${color}"/>`;
 
-/** Week trends: temperature, rain, snow (only when forecast), gusts, cloud and sunshine. @param {DaySummary[]} days @param {"range"|"models"} mode @param {number} selected */
-export function weekLanes(days, mode, selected) {
-  const models = mode === "models", { lo, hi } = weekTempRange(days);
+/** Week trends: temperature, rain, snow (only when forecast), gusts, cloud and sunshine. @param {DaySummary[]} days @param {number} selected */
+export function weekLanes(days, selected) {
+  const { lo, hi } = weekTempRange(days);
   const rainHi = rainAxis(days), snowHi = snowAxis(days), gustHi = gustAxis(days), sunHi = sunAxis(days);
   const mw = ((W - LEFT) / days.length) * MARK_SHARE;
-  const cloudLines = (/** @type {(v: number) => number} */ y, /** @type {(i: number) => number} */ x) => MODELS
-    .map((m) => brokenLine(days.map((d) => d.cloud.models[m.id]), x, y, `stroke="${m.color}" stroke-width="1.4"`)).join("");
   // Cover filled from 0 up to the average, so a fully overcast day reads as a solid grey lane.
   const cloudRange = (/** @type {(v: number) => number} */ y, /** @type {(i: number) => number} */ x) =>
     brokenBand(days.map((d) => ({ ...d.cloud, min: d.cloud.avg == null ? null : 0, max: d.cloud.avg })), x, y, `fill="var(--cloud)" opacity=".85"`)
@@ -114,21 +103,19 @@ export function weekLanes(days, mode, selected) {
   /** @type {Lane[]} */
   const lanes = [
     { title: "Temperature", unit: "°C", height: 92, lo, hi, ticks: [...new Set([lo, 0, 10, hi])].filter((v) => v >= lo && v <= hi),
-      draw: (y, x) => models
-        ? days.map((d, i) => modelDots(x(i), y, d.tempMax) + modelDots(x(i), y, d.tempMin, true)).join("")
-        : tempLines(y, x) },
+      draw: tempLines },
     { title: "Rain", unit: "mm", height: 50, lo: 0, hi: rainHi, ticks: [0, rainHi / 2, rainHi], thresholds: [[LIMITS.heavyRain, `heavy ${LIMITS.heavyRain}`, "var(--r3)"]],
-      draw: (y, x) => days.map((d, i) => models ? modelDots(x(i), y, d.rain) : bar(x(i), y, d.rain.avg, rainColor(dayRainLevel(d.rain.avg)), mw)).join("") },
+      draw: (y, x) => days.map((d, i) => bar(x(i), y, d.rain.avg, rainColor(dayRainLevel(d.rain.avg)), mw)).join("") },
     ...(days.some(hasSnow) ? [/** @type {Lane} */ ({ title: "Snow", unit: "cm", height: 30, lo: 0, hi: snowHi, ticks: [0, snowHi],
-      draw: (y, x) => days.map((d, i) => !hasSnow(d) ? "" : models ? modelDots(x(i), y, d.snow) : bar(x(i), y, d.snow.avg, "var(--snow)", mw)).join("") })] : []),
+      draw: (y, x) => days.map((d, i) => !hasSnow(d) ? "" : bar(x(i), y, d.snow.avg, "var(--snow)", mw)).join("") })] : []),
     { title: "Gusts", unit: "mph", height: 50, lo: 0, hi: gustHi, ticks: [0, gustHi / 3, (gustHi * 2) / 3, gustHi],
-      // Only the levels the drawn gusts reach: bars show the average, dots every model.
+      // Only the levels the average gusts reach.
       thresholds: /** @type {[number, string, string][]} */ ([[LIMITS.gustStrong, "strong", "var(--g1)"], [LIMITS.gustGale, "gale", "var(--g2)"]])
-        .filter(([v]) => days.some((d) => ((models ? d.gusts.max : d.gusts.avg) ?? 0) >= v)),
-      draw: (y, x) => days.map((d, i) => models ? modelDots(x(i), y, d.gusts) : bar(x(i), y, d.gusts.avg, gustFill(d.gusts.avg), mw)).join("") },
-    { title: "Cloud", unit: "%", height: 50, lo: 0, hi: AXES.cloud, ticks: [0, AXES.cloud], draw: models ? cloudLines : cloudRange },
+        .filter(([v]) => days.some((d) => (d.gusts.avg ?? 0) >= v)),
+      draw: (y, x) => days.map((d, i) => bar(x(i), y, d.gusts.avg, gustFill(d.gusts.avg), mw)).join("") },
+    { title: "Cloud", unit: "%", height: 50, lo: 0, hi: AXES.cloud, ticks: [0, AXES.cloud], draw: cloudRange },
     { title: "Sunshine", unit: "hours", height: 50, lo: 0, hi: sunHi, ticks: [0, sunHi],
-      draw: (y, x) => days.map((d, i) => models ? modelDots(x(i), y, d.sunshine) : bar(x(i), y, d.sunshine.avg, "var(--sun)", mw)).join("") },
+      draw: (y, x) => days.map((d, i) => bar(x(i), y, d.sunshine.avg, "var(--sun)", mw)).join("") },
   ];
   return laneChart(days, lanes, {
     selected, top: WEEK_TOP, footHeight: WEEK_FOOT, label: "Week trends for temperature, rain, gusts, cloud and sunshine",
@@ -140,7 +127,7 @@ export function weekLanes(days, mode, selected) {
 const SPREAD_FILL = ["var(--faint)", "var(--a1)", "var(--a2)"];
 
 /** One measure, one line per model, a band from lowest to highest, and an agreement strip per day.
- * @param {DaySummary[]} days @param {{ key: "tempMax"|"tempMin"|"rain"|"snow"|"gusts"|"cloud", title: string, unit: string, lo: number, hi: number, ticks: number[], thresholds?: [number, string, string][], spread?: (d: DaySummary) => number }} o */
+ * @param {DaySummary[]} days @param {{ key: "tempMax"|"tempMin"|"rain"|"snow"|"gusts"|"cloud"|"sunshine", title: string, unit: string, lo: number, hi: number, ticks: number[], thresholds?: [number, string, string][], spread?: (d: DaySummary) => number }} o */
 export function smallMultiple(days, o) {
   const s = (/** @type {DaySummary} */ d) => d[o.key];
   return laneChart(days, [{ title: o.title, unit: o.unit, height: 64, lo: o.lo, hi: o.hi, ticks: o.ticks, thresholds: o.thresholds,

@@ -47,7 +47,7 @@ test("thunder only some models see doesn't change the day icon", async () => {
 
 test("the heavy rain line only shows when the rain axis reaches it", () => {
   const dry = summarise(makeForecast({ daily: { rain: 2 } }));
-  assert.ok(!weekLanes(dry, "range", 0).includes(">heavy "));
+  assert.ok(!weekLanes(dry, 0).includes(">heavy "));
   const wet = summarise(makeForecast({ daily: { rain: 18 } }));
-  assert.ok(weekLanes(wet, "range", 0).includes(">heavy "));
+  assert.ok(weekLanes(wet, 0).includes(">heavy "));
 });

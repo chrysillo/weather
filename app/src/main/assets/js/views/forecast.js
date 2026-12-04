@@ -11,5 +11,5 @@ import { valueGrid } from "../ui/components/numGrid.js";
  * @param {DaySummary[]} days @param {number} selected */
 export const forecastView = (days, selected) =>
   `${weekColumns(days, selected)}${dayPanel(days[selected])}<section class="sec ttd-sec">${throughDay(days[selected])}</section>
-  <section class="sec trends">${weekLanes(days, "range", selected)}</section>
+  <section class="sec trends">${weekLanes(days, selected)}</section>
   <section class="sec numbers">${valueGrid(days, selected)}</section>`;

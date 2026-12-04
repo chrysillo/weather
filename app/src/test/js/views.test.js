@@ -16,11 +16,11 @@ test("forecast view renders every day, with a coverage note on short days", () =
   }
 });
 
-test("the home screen ends with the week's range and numbers; the Models screen has each model's lanes", () => {
+test("the home screen ends with the week's range and numbers; the Models screen has a line chart per measure, sunshine included", () => {
   const home = forecastView(days, 0);
   assert.ok(home.includes('class="sec trends"') && home.includes('class="sec numbers"'));
   const models = modelsView(days, 0);
-  assert.ok(models.includes("Each model") && models.includes("Who differs"));
+  assert.ok(models.includes("Sunshine for each model") && models.includes("Who differs"));
 });
 
 test("above the week's range, the home screen shows averages only, no model spread", () => {
