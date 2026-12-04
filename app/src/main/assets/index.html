@@ -10,17 +10,17 @@
  <div class="row">
   <label class="place"><span class="sr">Place</span><select id="cities"></select></label>
   <button id="loc" class="icon" aria-label="My location"><i data-icon="pin" data-size="20" data-width="1.7"></i></button>
+  <button id="models" class="icon" aria-label="Models"><i data-icon="models" data-size="20" data-width="1.7"></i></button>
   <button id="gear" class="icon" aria-label="Settings"><i data-icon="sliders" data-size="20" data-width="1.7"></i></button>
  </div>
  <div id="place" class="status" role="status"></div>
 </header>
 <main id="content"></main>
 
-<nav id="tabs" aria-label="Screens">
- <button data-tab="forecast" class="on"><i data-icon="calendar" data-size="21" data-width="1.7"></i>Forecast</button>
- <button data-tab="trends"><i data-icon="chart" data-size="21" data-width="1.7"></i>Trends</button>
- <button data-tab="models"><i data-icon="models" data-size="21" data-width="1.7"></i>Models</button>
-</nav>
+<div id="models-modal" role="dialog" aria-label="Models">
+ <div class="row"><h2 class="grow">Models</h2><button id="models-close" class="icon" aria-label="Close"><i data-icon="close" data-size="20" data-width="1.8"></i></button></div>
+ <div id="models-body"></div>
+</div>
 
 <div id="settings" role="dialog" aria-label="Settings">
  <div class="row"><h2 class="grow">Settings</h2><button id="close" class="icon" aria-label="Close"><i data-icon="close" data-size="20" data-width="1.8"></i></button></div>

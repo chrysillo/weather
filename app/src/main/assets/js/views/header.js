@@ -8,10 +8,10 @@ const HERE = "here";
 /** Shared canvas for measuring the shown place name. */
 const measure = document.createElement("canvas").getContext("2d");
 
-/** City picker, location and settings buttons, status line. */
+/** City picker, location, models and settings buttons, status line. */
 export class Header {
-  /** @param {CityStore} cities @param {{ onPick: (p: Place) => void, onLocate: () => void, onSettings: () => void }} handlers */
-  constructor(cities, { onPick, onLocate, onSettings }) {
+  /** @param {CityStore} cities @param {{ onPick: (p: Place) => void, onLocate: () => void, onSettings: () => void, onModels: () => void }} handlers */
+  constructor(cities, { onPick, onLocate, onSettings, onModels }) {
     this.cities = cities;
     /** @type {Place|null} */ this.current = null;
     this.select = /** @type {HTMLSelectElement} */ (byId("cities"));
@@ -21,6 +21,7 @@ export class Header {
     document.fonts?.ready.then(() => this.fit());
     byId("loc").onclick = onLocate;
     byId("gear").onclick = onSettings;
+    byId("models").onclick = onModels;
   }
   /** @param {Place|null} [current] */
   render(current = this.current) {

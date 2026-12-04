@@ -1,15 +1,15 @@
 // @ts-check
-// Selected-day detail: icon, high/low, then the day's events. The hour-by-hour picture is in Through the day; model spread lives on the Models tab.
-import { weatherIcon, dayIcon } from "../weatherIcons.js";
+// Selected-day detail: a note if some models are missing, then the day's events. The hour-by-hour chart follows it; model spread lives on the Models screen.
 import { coverageNote, eventChips } from "../glyphs.js";
-import { degrees, longDate } from "../format.js";
+import { longDate } from "../format.js";
 /** @typedef {import("../../types.js").DaySummary} DaySummary */
 
 /** @param {DaySummary} d */
 export function dayPanel(d) {
+  const note = coverageNote(d), chips = eventChips(d.events);
+  if (!note && !chips) return "";
   return `<section class="day" aria-label="${longDate(d.date)}">
-    <div class="lbl">${longDate(d.date)}${coverageNote(d)}</div>
-    <div class="dayh">${weatherIcon(dayIcon(d), 58)}<span class="big">${degrees(d.tempMax.avg)}<small> ${degrees(d.tempMin.avg)}</small></span></div>
-    ${eventChips(d.events)}
+    ${note ? `<div class="lbl">${note}</div>` : ""}
+    ${chips}
   </section>`;
 }

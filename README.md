@@ -17,13 +17,12 @@ The npm tooling is for development only; nothing from it goes into the APK.
 
 ## Screens
 
-Three tabs in a bottom bar. The place, location, settings and saved/offline status sit in the header on every tab, and the selected day carries across tabs.
+One home screen. The header holds the place, location, Models and settings buttons and the saved/offline status. Models opens as a full-screen sheet with a close button; the selected day is shared between the two.
 
-| Tab | Contents |
+| Screen | Contents |
 |---|---|
-| Forecast | Week columns (tap a day), selected-day panel, through the day. Model averages only, and only events most models agree on; spread, agreement and single-model calls are on Models |
-| Trends | Range / Each model lanes for temperature, rain, snow, gusts, cloud and sunshine; week in numbers |
-| Models | Each model's line per measure with agreement strips, weather type by model, weather events by model, who differs (rain, gusts, high, low) |
+| Home | Week columns (tap a day), selected-day date and events, through the day, the week's range lanes for temperature, rain, snow, gusts, cloud and sunshine, week in numbers. Only events most models agree on; single-model calls are on Models |
+| Models | Each model's lanes for the week, each model's line per measure with agreement strips, weather type by model, weather events by model, who differs (rain, gusts, high, low) |
 
 ## Data
 
@@ -36,7 +35,7 @@ Models don't all cover every day or every variable. Missing values stay missing 
 
 - Averages and ranges use the models that have a value. A day that fewer than all five reach shows "4 of 5 models".
 - Charts break a model's line on days it has no data rather than drawing zero. Hours with no data are hatched.
-- Events count "n of the models that could judge it". The Forecast tab lists an event only when more than half of those models predict it. Every event, including single-model calls, is on the Models tab.
+- Events count "n of the models that could judge it". The home screen lists an event only when more than half of those models predict it. Every event, including single-model calls, is on the Models screen.
 - With fewer than 3 models on a day, agreement shows as "too few models" rather than "agree".
 
 Thresholds live in `LIMITS` and axis floors in `AXES` (`config/constants.js`). Model spread levels are in `SPREAD` (`config/spread.js`). Heavy rain is `heavyRain` (15 mm/day) everywhere: tiles, icons, charts and warnings. Cloud cover is the daytime (06–18) mean everywhere.
@@ -52,8 +51,8 @@ Everything is under `app/src/main/assets/js/`, ES modules with `// @ts-check` an
 | `data/` | Pure logic on the app's `Forecast`, unit tested: cross-model stats (`stats.js`), weather events (`events.js`), weather-code groups (`codes.js`), and the per-day view model (`summary.js`) |
 | `state/` | Persistence through `storage.js` (injectable, shape-checked loads): saved cities, forecast cache, theme, usage. `forecastSource.js` wraps the source: one request per place at a time, usage counting, remembered place searches |
 | `ui/` | String-rendering building blocks (below) |
-| `views/` | One function per tab, plus the header and settings panel |
-| `main.js` | Wires tabs, day selection and loading; shows the cached forecast at once, then refreshes |
+| `views/` | One function per screen, plus the header and settings panel |
+| `main.js` | Wires the Models sheet, day selection and loading; shows the cached forecast at once, then refreshes |
 
 ### UI building blocks
 

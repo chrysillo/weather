@@ -113,20 +113,20 @@ export function weekLanes(days, mode, selected) {
   };
   /** @type {Lane[]} */
   const lanes = [
-    { title: "Temperature", unit: "°C · high, low", height: 92, lo, hi, ticks: [...new Set([lo, 0, 10, hi])].filter((v) => v >= lo && v <= hi),
+    { title: "Temperature", unit: "°C", height: 92, lo, hi, ticks: [...new Set([lo, 0, 10, hi])].filter((v) => v >= lo && v <= hi),
       draw: (y, x) => models
         ? days.map((d, i) => modelDots(x(i), y, d.tempMax) + modelDots(x(i), y, d.tempMin, true)).join("")
         : tempLines(y, x) },
-    { title: "Rain", unit: "mm per day", height: 50, lo: 0, hi: rainHi, ticks: [0, rainHi / 2, rainHi], thresholds: [[LIMITS.heavyRain, `heavy ${LIMITS.heavyRain}`, "var(--r3)"]],
+    { title: "Rain", unit: "mm", height: 50, lo: 0, hi: rainHi, ticks: [0, rainHi / 2, rainHi], thresholds: [[LIMITS.heavyRain, `heavy ${LIMITS.heavyRain}`, "var(--r3)"]],
       draw: (y, x) => days.map((d, i) => models ? modelDots(x(i), y, d.rain) : bar(x(i), y, d.rain.avg, rainColor(dayRainLevel(d.rain.avg)), mw)).join("") },
-    ...(days.some(hasSnow) ? [/** @type {Lane} */ ({ title: "Snow", unit: "cm per day", height: 30, lo: 0, hi: snowHi, ticks: [0, snowHi],
+    ...(days.some(hasSnow) ? [/** @type {Lane} */ ({ title: "Snow", unit: "cm", height: 30, lo: 0, hi: snowHi, ticks: [0, snowHi],
       draw: (y, x) => days.map((d, i) => !hasSnow(d) ? "" : models ? modelDots(x(i), y, d.snow) : bar(x(i), y, d.snow.avg, "var(--snow)", mw)).join("") })] : []),
-    { title: "Gusts", unit: "mph, strongest", height: 50, lo: 0, hi: gustHi, ticks: [0, gustHi / 3, (gustHi * 2) / 3, gustHi],
+    { title: "Gusts", unit: "mph", height: 50, lo: 0, hi: gustHi, ticks: [0, gustHi / 3, (gustHi * 2) / 3, gustHi],
       // Only the levels the drawn gusts reach: bars show the average, dots every model.
       thresholds: /** @type {[number, string, string][]} */ ([[LIMITS.gustStrong, "strong", "var(--g1)"], [LIMITS.gustGale, "gale", "var(--g2)"]])
         .filter(([v]) => days.some((d) => ((models ? d.gusts.max : d.gusts.avg) ?? 0) >= v)),
       draw: (y, x) => days.map((d, i) => models ? modelDots(x(i), y, d.gusts) : bar(x(i), y, d.gusts.avg, gustFill(d.gusts.avg), mw)).join("") },
-    { title: "Cloud", unit: "% daytime mean", height: 50, lo: 0, hi: AXES.cloud, ticks: [0, AXES.cloud], draw: models ? cloudLines : cloudRange },
+    { title: "Cloud", unit: "%", height: 50, lo: 0, hi: AXES.cloud, ticks: [0, AXES.cloud], draw: models ? cloudLines : cloudRange },
     { title: "Sunshine", unit: "hours", height: 50, lo: 0, hi: sunHi, ticks: [0, sunHi],
       draw: (y, x) => days.map((d, i) => models ? modelDots(x(i), y, d.sunshine) : bar(x(i), y, d.sunshine.avg, "var(--sun)", mw)).join("") },
   ];

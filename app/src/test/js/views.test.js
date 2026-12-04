@@ -3,7 +3,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { summarise } from "../../main/assets/js/data/summary.js";
 import { forecastView } from "../../main/assets/js/views/forecast.js";
-import { trendsView } from "../../main/assets/js/views/trends.js";
 import { modelsView } from "../../main/assets/js/views/models.js";
 import { makeForecast, DAYS } from "./fixtures.js";
 
@@ -17,18 +16,20 @@ test("forecast view renders every day, with a coverage note on short days", () =
   }
 });
 
-test("trends and models views render in both modes", () => {
-  for (const mode of /** @type {const} */ (["range", "models"])) assert.ok(trendsView(days, 0, mode).includes("<svg"));
-  assert.ok(modelsView(days, 0).includes("Who differs"));
+test("the home screen ends with the week's range and numbers; the Models screen has each model's lanes", () => {
+  const home = forecastView(days, 0);
+  assert.ok(home.includes('class="sec trends"') && home.includes('class="sec numbers"'));
+  const models = modelsView(days, 0);
+  assert.ok(models.includes("Each model") && models.includes("Who differs"));
 });
 
-test("the forecast tab shows averages only, no model spread", () => {
-  const html = forecastView(days, 0);
+test("above the week's range, the home screen shows averages only, no model spread", () => {
+  const html = forecastView(days, 0).split('class="sec trends"')[0];
   for (const mark of ["class=\"pips", "class=\"agl", "class=\"tk", "class=\"band", "msum"]) assert.ok(!html.includes(mark), mark);
 });
 
 test("no NaN or undefined leaks into markup", () => {
-  const html = forecastView(days, 6) + trendsView(days, 6, "models") + trendsView(days, 6, "range") + modelsView(days, 6);
+  const html = forecastView(days, 6) + modelsView(days, 6);
   assert.ok(!/NaN|undefined/.test(html));
 });
 

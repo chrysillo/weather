@@ -1,5 +1,5 @@
 // @ts-check
-// Through the day: one chart of the selected day's 24 hours. A weather icon every three hours along the top, then bars
+// One chart of the selected day's 24 hours. A weather icon every three hours along the top, then bars
 // from one shared baseline: above it rain in wet hours (the wettest labelled) and sun in dry daylight hours (the day's
 // sunshine total shared out by how clear each hour is, since there is no hourly sunshine), and gusts hanging below it, coloured by
 // strength (green for light wind, deepening towards "strong", then orange and red; the strongest as a chip; a wind icon and "mph" name the lane), and the hours
@@ -147,11 +147,10 @@ export function throughDay(d, now = new Date()) {
   const at = hourNow(d.date, now);
   const nowPct = at == null ? null : (at / 24) * 100;
   const nowLine = nowPct == null ? "" : `<b class="now" style="left:${nowPct}%"></b>`;
-  const ticks = TICKS.filter((t) => at == null || t === 0 || t === 24 || Math.abs(t - at) > 1.5).map((t) => `<span style="left:${(t / 24) * 100}%">${String(t).padStart(2, "0")}</span>`).join("")
+  const ticks = TICKS.filter((t) => at == null || Math.abs(t - at) > 3).map((t) => `<span${t === 24 ? ' class="end"' : ""} style="left:${(t / 24) * 100}%">${String(t).padStart(2, "0")}:00</span>`).join("")
     + (nowPct == null ? "" : `<span class="nw" style="left:${Math.min(92, Math.max(8, nowPct))}%">now</span>`);
 
-  return `<div class="sech"><span class="lbl">Through the day</span></div>
-    <div class="ttd" aria-hidden="true">
+  return `<div class="ttd" aria-hidden="true">
       <div class="wxr">${icons.join("")}</div>
       <div class="plot">${guides}${nowLine}
         <div class="hb">${d.hours.map(skyBar).join("")}${tempLine}${rainPeak}</div>

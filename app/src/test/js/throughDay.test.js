@@ -139,7 +139,7 @@ test("the time now shows on today only, in UK time", () => {
   const now = new Date(Date.UTC(2026, 10, 30, 12, 0));
   assert.match(throughDay(days[0], now), /class="now" style="left:50%"/);
   assert.match(throughDay(days[0], now), />now</);
-  assert.ok(!throughDay(days[0], now).includes(">12<"), "the 12 tick gives way to now");
+  assert.ok(!throughDay(days[0], now).includes(">12:00<"), "the 12 tick gives way to now");
   assert.ok(!throughDay(days[1], now).includes('class="now"'));
 });
 
@@ -156,8 +156,8 @@ test("hours with no data draw as missing, not as zero", () => {
   assert.equal((html.match(/class="na"/g) ?? []).length, 48);
 });
 
-test("the day panel shows the icon and high/low only", () => {
+test("the day panel shows the date and events, no icon or big high/low", () => {
   const html = dayPanel(summarise(makeForecast({ daily: { rain: 6.2, tempMax: 14, tempMin: 12 } }))[0]);
-  assert.match(html, /class="big">14°<small> 12°/);
+  assert.ok(!html.includes('class="big"') && !html.includes('class="dayh"'));
   assert.ok(!html.includes("mm") && !html.includes("mph") && !html.includes("h sun"));
 });

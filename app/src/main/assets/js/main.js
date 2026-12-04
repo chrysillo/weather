@@ -13,15 +13,14 @@ import { timeStamp } from "./ui/format.js";
 import { Header } from "./views/header.js";
 import { SettingsPanel } from "./views/settings.js";
 import { forecastView } from "./views/forecast.js";
-import { trendsView } from "./views/trends.js";
 import { modelsView } from "./views/models.js";
 /** @typedef {import("./types.js").Place} Place */
 /** @typedef {import("./types.js").Forecast} Forecast */
 /** @typedef {import("./types.js").DaySummary} DaySummary */
-/** @typedef {"forecast"|"trends"|"models"} Tab */
 
 const main = byId("content");
-const tabs = byId("tabs");
+const modal = byId("models-modal");
+const modalBody = byId("models-body");
 const cities = new CityStore();
 /** @type {DaySummary[]|null} */ let days = null;
 /** @type {Place|null} */ let current = null;
@@ -29,10 +28,10 @@ const cities = new CityStore();
 /** @type {{ kind: "loading" } | { kind: "error", text: string, retry: boolean } | null} */ let pending = null;
 /** Where the week strip was scrolled to, so a re-render (new day, tab and back) doesn't jump it back to the start. */
 let wkScroll = 0;
-/** Shared across tabs: which screen, which day, and the Trends display mode. */
-const ui = { tab: /** @type {Tab} */ ("forecast"), day: 0, trends: /** @type {"range"|"models"} */ ("range") };
+/** Which day is selected, on the home screen and in the Models screen alike. */
+const ui = { day: 0 };
 
-const header = new Header(cities, { onPick: show, onLocate: locate, onSettings: () => settings.open() });
+const header = new Header(cities, { onPick: show, onLocate: locate, onSettings: () => settings.open(), onModels: openModels });
 const settings = new SettingsPanel(cities, {
   onCitiesChanged: () => header.render(),
   onThemeChanged: render,
@@ -47,19 +46,16 @@ const settings = new SettingsPanel(cities, {
   }),
 });
 
-/** Draw the current tab from the current forecast. */
+/** Draw the home screen, and the Models screen if it is open, from the current forecast. */
 function render() {
-  tabs.querySelectorAll("button").forEach((b) => {
-    const on = b.dataset.tab === ui.tab;
-    b.classList.toggle("on", on);
-    b.setAttribute("aria-current", on ? "page" : "false");
-  });
   const wk = main.querySelector(".wk");
   if (wk) wkScroll = wk.scrollLeft;
+  const modelsOpen = modal.classList.contains("open");
+  modalBody.innerHTML = modelsOpen && days?.length ? modelsView(days, Math.min(ui.day, days.length - 1)) : "";
   if (!days) { main.innerHTML = pending?.kind === "loading" ? SKELETON : pending?.kind === "error" ? errorCard(pending.text, pending.retry) : ""; return; }
   if (!days.length) { main.innerHTML = `<p class="empty">This saved forecast has run out. Connect to update it.</p>`; return; }
   ui.day = Math.min(ui.day, days.length - 1);
-  main.innerHTML = ui.tab === "forecast" ? forecastView(days, ui.day) : ui.tab === "trends" ? trendsView(days, ui.day, ui.trends) : modelsView(days, ui.day);
+  main.innerHTML = forecastView(days, ui.day);
   keepDayInView();
 }
 
@@ -77,29 +73,26 @@ function keepDayInView() {
 
 /** Placeholder week strip and day panel while the first forecast for a place loads. */
 const SKELETON = `<div class="skel" aria-hidden="true"><div class="wk">${"<span class=\"col\"><i></i><i class=\"ic\"></i><i></i><i></i><i class=\"ch\"></i></span>".repeat(5)}</div>
-  <div class="sk-day"><i class="w40"></i><i class="big"></i>${"<i></i>".repeat(4)}</div></div>`;
+  <div class="sk-day"><i class="w40"></i>${"<i></i>".repeat(4)}</div></div>`;
 
 /** @param {string} text @param {boolean} retry */
 const errorCard = (text, retry) => `<div class="msg" role="alert"><p class="msg-t">Couldn't load the forecast</p><p class="sub">${esc(text)}</p>
   ${retry ? `<button type="button" class="btn" data-retry>Try again</button>` : ""}</div>`;
 
-/** @param {Tab} tab */
-function goTo(tab) { ui.tab = tab; render(); scrollTo(0, 0); }
+function openModels() { modal.classList.add("open"); render(); modal.scrollTop = 0; }
+function closeModels() { modal.classList.remove("open"); modalBody.innerHTML = ""; }
+byId("models-close").onclick = closeModels;
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && modal.classList.contains("open")) closeModels(); });
 
-tabs.addEventListener("click", (e) => {
-  const b = /** @type {HTMLElement|null} */ (/** @type {HTMLElement} */ (e.target).closest("button[data-tab]"));
-  if (b) goTo(/** @type {Tab} */ (b.dataset.tab));
-});
-main.addEventListener("click", (e) => {
+/** Day picks work the same on the home screen and in the Models screen. @param {MouseEvent} e */
+function onPageClick(e) {
   const t = /** @type {HTMLElement} */ (e.target);
   const day = /** @type {HTMLElement|null} */ (t.closest("[data-day]"));
   if (day) { ui.day = Number(day.dataset.day); render(); return; }
-  if (t.closest("[data-retry]")) { if (current) show(current, true); return; }
-  const mode = /** @type {HTMLElement|null} */ (t.closest("[data-trends]"));
-  if (mode) { ui.trends = /** @type {"range"|"models"} */ (mode.dataset.trends); render(); return; }
-  const tab = /** @type {HTMLElement|null} */ (t.closest("[data-tab]"));
-  if (tab) goTo(/** @type {Tab} */ (tab.dataset.tab));
-});
+  if (t.closest("[data-retry]")) { if (current) show(current, true); }
+}
+main.addEventListener("click", onPageClick);
+modalBody.addEventListener("click", onPageClick);
 
 /** @param {Forecast|null|undefined} f */
 const use = (f) => { days = f ? fromToday(summarise(f), localDate(new Date())) : null; };
