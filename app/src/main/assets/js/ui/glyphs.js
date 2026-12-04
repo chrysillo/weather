@@ -46,9 +46,15 @@ export function fillIcons(root) {
 /** Ordinary gusts in green that deepens with speed, in two bands so the number never sits on a mid green that neither dark
  * nor light text reads on: light greens with --ink text, then deep greens (--g0-deep) with --on-g0-deep text as they near "strong".
  * @param {number} t 0..1 of the way to "strong" */
-const gustRamp = (t) => t < 0.6
-  ? `background:color-mix(in oklab,var(--wind) ${Math.round(12 + 50 * t)}%,var(--card));color:var(--ink)`
-  : `background:color-mix(in oklab,var(--g0-deep) ${Math.round(80 + 50 * (t - 0.6))}%,var(--card));color:var(--on-g0-deep)`;
+const rampBg = (/** @type {number} */ t) => t < 0.6
+  ? `color-mix(in oklab,var(--wind) ${Math.round(12 + 50 * t)}%,var(--card))`
+  : `color-mix(in oklab,var(--g0-deep) ${Math.round(80 + 50 * (t - 0.6))}%,var(--card))`;
+const gustRamp = (/** @type {number} */ t) => `background:${rampBg(t)};color:var(${t < 0.6 ? "--ink" : "--on-g0-deep"})`;
+
+/** Gust fill as on the pills: the green ramp, then orange (strong) or red (gale). @param {number|null} v */
+export const gustFill = (v) => gustLevel(v) ? gustColor(v) : rampBg(clamp((v ?? 0) / LIMITS.gustStrong, 0, 1));
+/** Text colour that reads on gustFill. @param {number|null} v */
+export const gustFillInk = (v) => gustLevel(v) ? gustInk(v) : (v ?? 0) / LIMITS.gustStrong < 0.6 ? "var(--ink)" : "var(--on-g0-deep)";
 
 /** Gust value on a pill: green that deepens with speed, then solid orange (strong) or red (gale). @param {number|null} v */
 export function gustChip(v) {

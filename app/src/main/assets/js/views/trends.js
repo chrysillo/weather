@@ -9,7 +9,4 @@ export const trendsView = (days, selected, mode) => `
   <div class="sw" role="group" aria-label="Show"><button type="button" data-trends="range" aria-pressed="${mode === "range"}">Range</button><button type="button" data-trends="models" aria-pressed="${mode === "models"}">Each model</button></div>
   ${mode === "models" ? modelLegend() : ""}
   <section class="sec">${weekLanes(days, mode, selected)}</section>
-  <div class="legend">${mode === "models"
-    ? "Temperature: filled = high, hollow = low. Each model has a fixed slot in every column."
-    : "Model averages · temperature bar runs from the low to the high · colour = temperature, rain intensity, gust strength"}</div>
   <section class="sec rule"><div class="sech"><span class="lbl">Week in numbers</span><span>model average</span></div>${valueGrid(days, selected)}</section>`;

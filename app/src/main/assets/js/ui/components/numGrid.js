@@ -1,8 +1,9 @@
 // @ts-check
 // Numbers grid: one row per measure or model, one column per day, each value printed on a tile whose colour carries the meaning.
-import { LIMITS, MODELS } from "../../config/constants.js";
-import { clamp, dayRainLevel, gustColor, gustInk, gustLevel, hasSnow, rainColor, sunAxis, tempColor } from "../scales.js";
+import { MODELS } from "../../config/constants.js";
+import { clamp, dayRainLevel, hasSnow, rainColor, sunAxis, tempColor } from "../scales.js";
 import { mm, num, round, weekday } from "../format.js";
+import { gustFill, gustFillInk } from "../glyphs.js";
 import { esc } from "../dom.js";
 /** @typedef {import("../../types.js").DaySummary} DaySummary */
 /** @typedef {{ text: string, bg: string, light?: boolean, ink?: string }} Tile */
@@ -13,7 +14,7 @@ const tint = (color, f) => `color-mix(in srgb, ${color} ${Math.round(clamp(f, 0,
 /** Tile for a day with no value. */
 const EMPTY = { text: "–", bg: "var(--faint)" };
 /** Share of colour for the lightest and darkest tiles. */
-const TINT = { temp: 0.6, rainLight: 0.7, rain: 0.85, base: 0.3, gust: 0.5, sun: 0.8, cloud: 0.7 };
+const TINT = { temp: 0.6, rainLight: 0.7, rain: 0.85, base: 0.3, sun: 0.8, cloud: 0.7 };
 
 /** Generic grid. @param {DaySummary[]} days @param {GridRow[]} rows @param {number} selected */
 export function numGrid(days, rows, selected) {
@@ -37,7 +38,7 @@ const snowTile = (v) => (v == null ? EMPTY : v >= 0.05 ? { text: num(v, 1), bg: 
 /** @param {number|null} v @returns {Tile} */
 function gustTile(v) {
   if (v == null) return EMPTY;
-  return gustLevel(v) ? { text: round(v), bg: gustColor(v), ink: gustInk(v) } : { text: round(v), bg: tint("var(--g0)", TINT.base + (TINT.gust * v) / LIMITS.gustStrong) };
+  return { text: round(v), bg: gustFill(v), ink: gustFillInk(v) };
 }
 
 /** Values variant: the week's model averages, shaded by the shared scales. @param {DaySummary[]} days @param {number} selected */

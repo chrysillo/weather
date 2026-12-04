@@ -87,7 +87,7 @@ export const DAYTIME = /** @type {const} */ ([6, 18]);
 
 /** Temperature colour scale: [°C, [r, g, b]]. */
 export const TEMP_STOPS = /** @type {[number, [number, number, number]][]} */ ([
-  [-5, [47, 79, 160]], [0, [76, 143, 208]], [5, [98, 182, 196]], [10, [169, 207, 122]], [15, [240, 197, 75]], [20, [240, 138, 60]], [25, [217, 78, 51]],
+  [0, [40, 62, 140]], [10, [110, 165, 225]], [15, [240, 226, 150]], [20, [242, 200, 70]], [25, [240, 140, 55]], [30, [215, 70, 50]],
 ]);
 
 /** Network politeness: each place is fetched the first time the app shows it on a given day; Settings has a manual refresh.
