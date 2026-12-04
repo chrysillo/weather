@@ -33,7 +33,7 @@ export function weekColumns(days, selected) {
     const icon = dayIcon(d);
     const flag = d.events.some(isAgreedEvent) ? `<span class="flag" aria-hidden="true">${WARN_MARK}</span>` : "";
     return `<button type="button" class="col${i === selected ? " sel" : ""}" data-day="${i}" aria-pressed="${i === selected}" aria-label="${longDate(d.date)}${flag ? ", weather warnings" : ""}">${flag}
-      <span class="dh"><span class="d">${weekday(d.date)}</span><span class="dd">${dayOfMonth(d.date)}</span></span>${weatherIcon(icon, 38)}
+      <span class="dh"><span class="d">${weekday(d.date)}</span><span class="dd">${dayOfMonth(d.date)}</span></span>${weatherIcon(icon, 32)}
       <span class="t"><span class="hi">${degrees(d.tempMax.avg)}</span><span class="lo">${degrees(d.tempMin.avg)}</span></span>
       ${precip(d)}
       ${gustChip(d.gusts.avg)}</button>`;
