@@ -68,6 +68,7 @@ Everything is under `app/src/main/assets/js/`, ES modules with `// @ts-check` an
 | `components/throughDay.js` | One chart of the day: icons every 3 hours; rain bars (wet hours) and sun bars (the day's sunshine shared out over dry daylight hours by cloud cover) up, gust bars down from one baseline; peaks labelled, hours as the x axis |
 | `components/hourReadout.js` | The line of numbers above that chart: the picked hour, else now (today) or the date, sunshine and cloud (other days). Hourly model averages only; there is no hourly sunshine, so an hour shows cloud |
 | `components/hourScrub.js` | Picking an hour: drag, tap or arrow keys; close button, Escape or a second tap lets go. Vertical swipes still scroll the page |
+| `components/eventDetail.js` | What is behind a warning chip, in a panel at the foot of the screen: the level that sets it off, how many models reach it, each model's figure and the hour it peaks |
 | `components/laneChart.js` | Stacked SVG lanes on one day axis (`weekLanes`), and per-model `smallMultiple` charts |
 | `components/numGrid.js` | Numbers grid: `valueGrid` (week values) and `diffGrid` (each model against the average) |
 | `components/modelTypeGrid.js` | Weather type for each model and day |

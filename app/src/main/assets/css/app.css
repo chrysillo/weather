@@ -62,6 +62,11 @@ main{padding:0 18px 24px}
 .gch{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:18px;padding:0 5px;border-radius:3px;font-weight:700;font-size:11px;line-height:1}
 .evs{display:flex;flex-wrap:wrap;gap:6px}
 .ev{display:inline-flex;align-items:center;gap:6px;padding:5px 9px 5px 7px;border-radius:3px;border:1px solid var(--rule);font-size:12px;font-weight:600}
+button.ev{position:relative;-webkit-tap-highlight-color:transparent}
+button.ev:active{opacity:.7}
+button.ev::after{content:"";position:absolute;inset:-8px -3px} /* a taller touch target than the chip */
+button.ev svg:last-child{margin-left:-2px;opacity:.7}
+button.ev:focus-visible{outline:2px solid var(--r2);outline-offset:2px}
 .ev.hi{background:var(--warnbg);border-color:transparent;color:var(--warn)}
 
 /* week columns: five whole days across the screen, edge to edge; the rest a swipe away */
@@ -95,7 +100,8 @@ main{padding:0 18px 24px}
 /* readout: the picked hour, or now, or the day; fixed height and columns so nothing shifts while a finger drags */
 .rd{display:grid;grid-template-columns:54px 24px 34px 1.1fr 1.2fr 1fr 24px;gap:6px;align-items:center;height:28px;margin-bottom:8px}
 .rd-t{font:500 21px/1 var(--serif);letter-spacing:-.02em;white-space:nowrap}
-.rd .date{grid-column:1/5;font-size:18px;letter-spacing:-.005em}
+.rd:has(.date){display:flex;gap:12px}
+.rd .date{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:18px;line-height:1.3;letter-spacing:-.005em}
 .rd .none{grid-column:2/7;font-size:13px;color:var(--soft)}
 .rd .v{display:flex;align-items:center;justify-content:flex-end;gap:3px;font-weight:600;font-size:13px;line-height:1;white-space:nowrap}
 .rd .v small{font-weight:500;font-size:10.5px;color:var(--soft)}
@@ -173,6 +179,30 @@ main{padding:0 18px 24px}
 .tg{gap:1px 0}
 .tg .ic{display:grid;place-items:center;height:26px}
 .tg .ic.out{box-shadow:inset 0 0 0 1.5px var(--a2);border-radius:2px}
+
+/* the detail behind a warning: a panel at the foot of the screen under an ink cap, one row per model on a shared scale */
+#event{width:100%;max-width:none;max-height:85vh;margin:auto 0 0;padding:14px 18px 20px;border:0;border-top:3px solid var(--ink);background:var(--bg);color:var(--ink)}
+#event::backdrop{background:rgb(0 0 0/.45)}
+#event h2{margin:0;font:500 26px/1.1 var(--serif);letter-spacing:-.02em}
+#event .icon{margin:-6px -6px -6px 0}
+#event .sub{margin:2px 0 12px}
+.why{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin:0 0 10px;padding-top:10px;border-top:1px solid var(--rule)}
+.why b{font:500 18px/1.2 var(--serif)}.why span{font-size:13px;color:var(--soft)}
+.ed{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:0 12px;align-items:center;font-size:13px}
+.ed>.h{font-size:11px;color:var(--soft);padding-bottom:2px}.ed>.h:first-child{grid-column:1/3}
+.ed .r,.ed .n,.ed .at{text-align:right}
+.ed .m{font-weight:600;line-height:28px;white-space:nowrap}
+.ed .tr{position:relative;height:28px;background:linear-gradient(var(--rule),var(--rule)) center/100% 1px no-repeat}
+.ed .tr b{position:absolute;top:0;bottom:0;border-left:1.5px dashed var(--warn)}
+.ed .tr i,#event .legend i{border-radius:50%;box-sizing:border-box;border:2px solid var(--c,var(--soft));background:var(--bg)}
+.ed .tr i{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px}
+.ed .tr i.hit,#event .legend i.hit{background:var(--c,var(--soft))}
+.ed .n{display:flex;align-items:center;justify-content:flex-end;gap:3px;color:var(--soft)}.ed .n.hit{color:var(--ink);font-weight:700}
+.ed .at{color:var(--soft)}
+.ed .none{grid-column:2/5;color:var(--soft)}
+#event .legend{margin:10px 0 0}
+#event .legend i{width:9px;height:9px}#event .legend i.lv{width:0;height:11px;border:0;border-left:1.5px dashed var(--warn);border-radius:0;vertical-align:-2px;margin-right:5px}
+#event .legend .bolt svg{display:inline;vertical-align:-1px;margin-right:2px}
 
 /* settings */
 #settings,#models-modal{position:fixed;inset:0;background:var(--bg);z-index:10;overflow:auto;display:none;padding:12px 18px 28px}

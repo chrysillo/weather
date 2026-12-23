@@ -13,6 +13,7 @@ import { timeStamp } from "./ui/format.js";
 import { Header } from "./views/header.js";
 import { SettingsPanel } from "./views/settings.js";
 import { attachHourScrub } from "./ui/components/hourScrub.js";
+import { eventDetail } from "./ui/components/eventDetail.js";
 import { forecastView } from "./views/forecast.js";
 import { modelsView } from "./views/models.js";
 /** @typedef {import("./types.js").Place} Place */
@@ -22,7 +23,9 @@ import { modelsView } from "./views/models.js";
 const main = byId("content");
 const modal = byId("models-modal");
 const modalBody = byId("models-body");
+const eventDialog = /** @type {HTMLDialogElement} */ (byId("event"));
 const cities = new CityStore();
+/** The warning whose detail is open, if any. @type {string|null} */ let openEvent = null;
 /** @type {DaySummary[]|null} */ let days = null;
 /** @type {Place|null} */ let current = null;
 /** What to show while there is no forecast: a loading skeleton, or why it failed (and whether trying again can help). */
@@ -51,6 +54,7 @@ const settings = new SettingsPanel(cities, {
 function render() {
   const wk = main.querySelector(".wk");
   if (wk) wkScroll = wk.scrollLeft;
+  if (eventDialog.open && !drawEvent()) eventDialog.close();
   const modelsOpen = modal.classList.contains("open");
   modalBody.innerHTML = modelsOpen && days?.length ? modelsView(days, Math.min(ui.day, days.length - 1)) : "";
   if (!days) { main.innerHTML = pending?.kind === "loading" ? SKELETON : pending?.kind === "error" ? errorCard(pending.text, pending.retry) : ""; return; }
@@ -60,6 +64,19 @@ function render() {
   attachHourScrub(main, days[ui.day], ui.hour, (h) => { ui.hour = h; });
   keepDayInView();
 }
+
+/** Fill the warning dialog from the current forecast; false if that warning is no longer forecast. */
+function drawEvent() {
+  const d = days?.[ui.day], e = d?.events.find((x) => x.key === openEvent);
+  if (!d || !e) return false;
+  eventDialog.innerHTML = eventDetail(d, e);
+  return true;
+}
+// A tap on the dialog element itself is a tap on the dimmed page around the panel. Escape closes it natively.
+eventDialog.addEventListener("click", (e) => {
+  const t = /** @type {HTMLElement} */ (e.target), r = eventDialog.getBoundingClientRect();
+  if (t.closest("[data-close]") || (t === eventDialog && e.clientY < r.top)) eventDialog.close();
+});
 
 /** Put the week strip back where it was, then nudge it just enough that the selected day is fully on screen. */
 function keepDayInView() {
@@ -91,6 +108,8 @@ function onPageClick(e) {
   const t = /** @type {HTMLElement} */ (e.target);
   const day = /** @type {HTMLElement|null} */ (t.closest("[data-day]"));
   if (day) { ui.day = Number(day.dataset.day); ui.hour = null; render(); return; }
+  const chip = /** @type {HTMLElement|null} */ (t.closest("[data-event]"));
+  if (chip) { openEvent = chip.dataset.event ?? null; if (drawEvent()) eventDialog.showModal(); return; }
   if (t.closest("[data-retry]")) { if (current) show(current, true); }
 }
 main.addEventListener("click", onPageClick);
