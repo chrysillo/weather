@@ -4,11 +4,11 @@
 
 /* Tokens. Dark is the default theme; .light on <html> switches. The look is a printed page: paper and ink, structure from
    hairline rules rather than boxes, Newsreader for headline numbers and section titles, square 3px corners. Colour roles:
-   ink/soft/rule/hair/faint = text and structure (hair = the lightest rule) · sel = wash behind the chosen day · r1-r3 = light/moderate/heavy rain · g0-g2 = ordinary/strong/gale gusts · wind = light gusts on the through-the-day chart · temp-line = its temperature line
+   ink/soft/rule/hair/faint = text and structure (hair = the lightest rule) · sel = wash behind the chosen day: its column, its sheet and its band in the week chart · r1-r3 = light/moderate/heavy rain · g0-g2 = ordinary/strong/gale gusts · wind = light gusts on the through-the-day chart · temp-line = its temperature line
    a1/a2 = some disagreement/split · m1-m5 = the five models (Okabe-Ito, colour-blind safe)
    on-strong = text on solid heavy-rain tiles · on-g1/on-g2 = text on solid strong/gale gust chips and tiles · g0-deep/on-g0-deep = the dark end of the green gust chips and its text */
 :root{
-  --bg:#0E1115;--card:#151A20;--ink:#ECEFF2;--soft:#8F99A5;--rule:#262C34;--hair:#1E242B;--faint:#171C22;--sel:#161B21;
+  --bg:#0E1115;--card:#151A20;--ink:#ECEFF2;--soft:#8F99A5;--rule:#262C34;--hair:#1E242B;--faint:#171C22;--sel:#181E25;
   --sun:#F5C451;--moon:#AEB9C8;--cloud:#4F5A68;--cloud-dark:#9AA6B4;--cloud-line:#8995A3;
   --r1:#365E88;--r2:#4A8FDA;--r3:#8CC2FF;--snow:#B2A6F2;--bolt:#F5B93A;--frost:#6BC3DD;
   --g0:#4A5562;--wind:#3FB97A;--temp-line:#7C9BE0;--g1:#F29A38;--g2:#FF6B5E;--warn:#F2A65A;--warnbg:#2B1F14;
@@ -16,7 +16,7 @@
   --serif:"Newsreader",Georgia,serif;--sans:"Public Sans",system-ui,sans-serif;
   color-scheme:dark}
 .light{
-  --bg:#FFFFFF;--card:#FFFFFF;--ink:#111418;--soft:#68717C;--rule:#E4E7EA;--hair:#EDEFF1;--faint:#F4F5F7;--sel:#F6F7F8;
+  --bg:#FFFFFF;--card:#FFFFFF;--ink:#111418;--soft:#68717C;--rule:#E4E7EA;--hair:#EDEFF1;--faint:#F4F5F7;--sel:#F2F4F6;
   --sun:#EFB12C;--moon:#B9C3D0;--cloud:#C9D2DC;--cloud-dark:#5E6B7A;--cloud-line:#7F8D9C;
   --r1:#74AEE6;--r2:#2B6CB3;--r3:#1C4B96;--snow:#8676D6;--bolt:#E4A015;--frost:#53A7C2;
   --g0:#8792A0;--wind:#2E9D5E;--temp-line:#1F3A7A;--g1:#E2831B;--g2:#C3352B;--warn:#A34A00;--warnbg:#FCEEDD;
@@ -47,7 +47,7 @@ button.icon:focus-visible,.col:focus-visible,.link:focus-visible{outline:2px sol
 .status{font-size:11.5px;color:var(--soft);margin-top:2px}
 
 /* page */
-main{padding:0 18px 40px}
+main{padding:0 18px 24px}
 .lbl{font:500 18px/1.2 var(--serif);letter-spacing:-.005em;color:var(--ink)}
 .sec{margin-top:18px;padding-top:10px;border-top:1px solid var(--ink)}
 .rule .sech{padding-top:14px;border-top:1px solid var(--ink)}
@@ -65,9 +65,9 @@ main{padding:0 18px 40px}
 .ev.hi{background:var(--warnbg);border-color:transparent;color:var(--warn)}
 
 /* week columns: five whole days across the screen, edge to edge; the rest a swipe away */
-.wk{display:grid;grid-auto-flow:column;grid-auto-columns:20vw;gap:0;margin:0 -18px;padding:0;background:none;scroll-padding-inline:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.wk{display:grid;grid-auto-flow:column;grid-auto-columns:20vw;gap:0;margin:0 -18px;padding:0;background:none;scroll-padding-inline:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;border-top:1px solid var(--rule);box-shadow:inset 0 -1px 0 var(--rule)} /* the bottom rule is a shadow so the chosen column covers it and runs into the sheet below */
 .wk::-webkit-scrollbar{display:none}
-.col{display:grid;justify-items:center;align-content:start;gap:3px;padding:10px 2px;min-width:0;box-sizing:border-box;border-radius:0;position:relative;scroll-snap-align:start;border-left:1px solid var(--hair)}
+.col{display:grid;justify-items:center;align-content:start;gap:3px;padding:8px 2px;min-width:0;box-sizing:border-box;border-radius:0;position:relative;scroll-snap-align:start;border-left:1px solid var(--hair)}
 .col:first-child{border-left:0}
 /* pressed: a wash, not a shrink inside an open table; chosen: wash, ink cap and ink weekday */
 .col:active{background:var(--sel)}
@@ -84,14 +84,28 @@ main{padding:0 18px 40px}
 .col .gch{height:20px;min-width:30px;border-radius:3px;font-size:12px;padding:0 5px;margin-top:1px}
 .col .flag{position:absolute;top:6px;right:5px;line-height:0}
 
-/* selected day */
-.day{margin-top:10px}
-.sec.ttd-sec{margin-top:10px;padding-top:0;border-top:0}
-.sec.trends{margin-top:16px}
-.day>.lbl{font-size:17px;color:var(--soft)}
+/* selected day: one toned sheet, edge to edge, running down from the chosen column and closed by an ink rule. Inside it the
+   wash is the ground, so marks that knock out the page or sit just off it shift one step. */
+.sheet{margin:0 -18px;padding:10px 18px 6px;background:var(--sel);border-bottom:1px solid var(--ink);--bg:var(--sel);--hair:var(--rule);--faint:var(--rule)}
+.day{margin-bottom:8px}
+/* the week, on plain paper: its two parts share a light rule, so the ink rule above stays the one break on the page */
+.sec.trends{margin-top:0;padding-top:10px;border-top:0}
+.sec.numbers{margin-top:10px;padding-top:10px;border-top-color:var(--rule)}
+
+/* readout: the picked hour, or now, or the day; fixed height and columns so nothing shifts while a finger drags */
+.rd{display:grid;grid-template-columns:54px 24px 34px 1.1fr 1.2fr 1fr 24px;gap:6px;align-items:center;height:28px;margin-bottom:8px}
+.rd-t{font:500 21px/1 var(--serif);letter-spacing:-.02em;white-space:nowrap}
+.rd .date{grid-column:1/5;font-size:18px;letter-spacing:-.005em}
+.rd .none{grid-column:2/7;font-size:13px;color:var(--soft)}
+.rd .v{display:flex;align-items:center;justify-content:flex-end;gap:3px;font-weight:600;font-size:13px;line-height:1;white-space:nowrap}
+.rd .v small{font-weight:500;font-size:10.5px;color:var(--soft)}
+.rd .v .pc{margin-left:-2px}
+.rd .gch{height:20px;min-width:30px;font-size:12px}
+.rd .icon{padding:13px;margin:-13px -13px -13px -7px;justify-self:end;color:var(--ink)}
 
 /* through the day: one chart of the day's hours */
-.ttd{background:none;border:0;border-radius:0;padding:0}
+.ttd{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:crosshair}
+.ttd:focus-visible{outline:2px solid var(--r2);outline-offset:4px}
 .ttd .wxr{position:relative;height:24px;margin-bottom:4px}
 .ttd .wxr span,.ttd .pk{position:absolute;transform:translateX(-50%)}
 .ttd .plot{position:relative}
@@ -114,6 +128,13 @@ main{padding:0 18px 40px}
 .ttd .hb:not(.gb) .pk{background:var(--bg);padding:0 3px;border-radius:3px}
 .ttd .hb .pk{margin-bottom:3px;font-weight:700;font-size:12px;color:var(--r2);white-space:nowrap;line-height:1}
 .ttd .hb .pk small{font-weight:600;font-size:10px;color:var(--soft)}
+/* the picked hour: an ink line down both lanes and a dot on the temperature line; "now" steps back meanwhile */
+.ttd .cur,.ttd .dot{display:none;position:absolute;z-index:4;pointer-events:none;transition:left .09s ease-out,top .09s ease-out}
+.ttd.picked .cur,.ttd.picked .dot:not([hidden]){display:block}
+.ttd .cur{top:-4px;bottom:-7px;width:2px;margin-left:-1px;background:var(--ink)}
+.ttd .dot{width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--temp-line);border:2px solid var(--bg);box-shadow:0 0 0 1.5px var(--ink)}
+.ttd.picked .now{opacity:.25}
+.ttd.picked .pk,.ttd.picked .tl{visibility:hidden} /* the readout has the numbers; the day's peaks would sit under the marker */
 /* gusts hang down from the rain's baseline */
 .ttd .hb.gb{align-items:flex-start;border-bottom:0;margin-top:1px}
 .ttd .hb.gb i{border-radius:0 0 2px 2px}
@@ -186,7 +207,7 @@ main{padding:0 18px 40px}
 .city button.icon:disabled{opacity:.3}
 .add-row{margin-top:12px}
 #addmsg{margin-top:6px;min-height:1.4em} /* room kept for the message so the list below doesn't jump */
-@media (prefers-reduced-motion:reduce){.track,.track:after{transition:none}.skel i{animation:none}}
+@media (prefers-reduced-motion:reduce){.track,.track:after,.ttd .cur,.ttd .dot{transition:none}.skel i{animation:none}}
 
 /* Missing data: hours with no values */
 .ttd .hb i.na{background:repeating-linear-gradient(135deg,var(--faint) 0 2px,transparent 2px 4px);height:100%}

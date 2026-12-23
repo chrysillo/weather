@@ -12,6 +12,7 @@ import { fillIcons } from "./ui/glyphs.js";
 import { timeStamp } from "./ui/format.js";
 import { Header } from "./views/header.js";
 import { SettingsPanel } from "./views/settings.js";
+import { attachHourScrub } from "./ui/components/hourScrub.js";
 import { forecastView } from "./views/forecast.js";
 import { modelsView } from "./views/models.js";
 /** @typedef {import("./types.js").Place} Place */
@@ -28,8 +29,8 @@ const cities = new CityStore();
 /** @type {{ kind: "loading" } | { kind: "error", text: string, retry: boolean } | null} */ let pending = null;
 /** Where the week strip was scrolled to, so a re-render (new day, tab and back) doesn't jump it back to the start. */
 let wkScroll = 0;
-/** Which day is selected, on the home screen and in the Models screen alike. */
-const ui = { day: 0 };
+/** Which day is selected, on the home screen and in the Models screen alike, and the hour picked on that day's chart, if any. */
+const ui = { day: 0, hour: /** @type {number|null} */ (null) };
 
 const header = new Header(cities, { onPick: show, onLocate: locate, onSettings: () => settings.open(), onModels: openModels });
 const settings = new SettingsPanel(cities, {
@@ -56,6 +57,7 @@ function render() {
   if (!days.length) { main.innerHTML = `<p class="empty">This saved forecast has run out. Connect to update it.</p>`; return; }
   ui.day = Math.min(ui.day, days.length - 1);
   main.innerHTML = forecastView(days, ui.day);
+  attachHourScrub(main, days[ui.day], ui.hour, (h) => { ui.hour = h; });
   keepDayInView();
 }
 
@@ -88,11 +90,13 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && modal.cl
 function onPageClick(e) {
   const t = /** @type {HTMLElement} */ (e.target);
   const day = /** @type {HTMLElement|null} */ (t.closest("[data-day]"));
-  if (day) { ui.day = Number(day.dataset.day); render(); return; }
+  if (day) { ui.day = Number(day.dataset.day); ui.hour = null; render(); return; }
   if (t.closest("[data-retry]")) { if (current) show(current, true); }
 }
 main.addEventListener("click", onPageClick);
 modalBody.addEventListener("click", onPageClick);
+// Back in the app after a while: "now" has moved on.
+document.addEventListener("visibilitychange", () => { if (!document.hidden && days) render(); });
 
 /** @param {Forecast|null|undefined} f */
 const use = (f) => { days = f ? fromToday(summarise(f), localDate(new Date())) : null; };
@@ -100,7 +104,7 @@ const use = (f) => { days = f ? fromToday(summarise(f), localDate(new Date())) :
 /** Show the saved forecast at once, then fetch a new one if it's the first time today (or the user asked) and we're not backing off.
  * @param {Place} place @param {boolean} [force] */
 async function show(place, force = false) {
-  if (current !== place) { ui.day = 0; wkScroll = 0; }
+  if (current !== place) { ui.day = 0; ui.hour = null; wkScroll = 0; }
   current = place;
   header.render(place);
   // Sample data never touches the saved forecasts, so a release build installed over a debug one starts clean.

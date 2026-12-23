@@ -21,7 +21,7 @@ One home screen. The header holds the place, location, Models and settings butto
 
 | Screen | Contents |
 |---|---|
-| Home | Week columns (tap a day), selected-day date and events, through the day, the week's range lanes for temperature, rain, snow, gusts, cloud and sunshine, week in numbers. Only events most models agree on; single-model calls are on Models |
+| Home | Week columns (tap a day), the selected day on a toned sheet (events, a readout, through the day), then the week's range lanes for temperature, rain, snow, gusts, cloud and sunshine, week in numbers. Only events most models agree on; single-model calls are on Models |
 | Models | Each model's lanes for the week, each model's line per measure with agreement strips, weather type by model, weather events by model, who differs (rain, gusts, high, low) |
 
 ## Data
@@ -64,8 +64,10 @@ Everything is under `app/src/main/assets/js/`, ES modules with `// @ts-check` an
 | `weatherIcons.js` | SVG weather icons (drizzle, light/moderate/heavy rain, showers, thunder, snow, sleet, fog, sky, no data). It also picks the icon for a day, a run of hours or one model's code |
 | `glyphs.js` | Interface icons (also fills the `data-icon` placeholders in `index.html`), gust chips, coverage note, event chips, model legend |
 | `components/weekColumns.js` | The week bar |
-| `components/dayPanel.js` | Selected-day panel: icon, high/low, events |
+| `components/dayPanel.js` | Selected-day events |
 | `components/throughDay.js` | One chart of the day: icons every 3 hours; rain bars (wet hours) and sun bars (the day's sunshine shared out over dry daylight hours by cloud cover) up, gust bars down from one baseline; peaks labelled, hours as the x axis |
+| `components/hourReadout.js` | The line of numbers above that chart: the picked hour, else now (today) or the date, sunshine and cloud (other days). Hourly model averages only; there is no hourly sunshine, so an hour shows cloud |
+| `components/hourScrub.js` | Picking an hour: drag, tap or arrow keys; close button, Escape or a second tap lets go. Vertical swipes still scroll the page |
 | `components/laneChart.js` | Stacked SVG lanes on one day axis (`weekLanes`), and per-model `smallMultiple` charts |
 | `components/numGrid.js` | Numbers grid: `valueGrid` (week values) and `diffGrid` (each model against the average) |
 | `components/modelTypeGrid.js` | Weather type for each model and day |

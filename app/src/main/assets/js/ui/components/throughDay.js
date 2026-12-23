@@ -46,7 +46,18 @@ export function hourNow(date, now) {
 }
 
 const TEMP_BAND = [12, 88]; // % of the rain lane's height the temperature line spans, low to high
-const NIGHT = (/** @type {number} */ h) => h < 6 || h >= 18;
+/** @param {number} h */
+export const isNight = (h) => h < 6 || h >= 18;
+/** Centre of hour h as % of the chart's width. @param {number} h @param {number} n hours in the day */
+export const hourX = (h, n) => ((h + 0.5) / n) * 100;
+/** The day's own temperature scale: its low and high, and a temperature's place as % down the rain lane. Null with under two hours to join.
+ * @param {HourSummary[]} hours */
+export function tempScale(hours) {
+  const known = /** @type {number[]} */ (hours.map((h) => h.temp).filter((t) => t != null));
+  if (known.length < 2) return null;
+  const lo = Math.min(...known), hi = Math.max(...known), span = Math.max(1, hi - lo);
+  return { lo, hi, y: (/** @type {number} */ t) => 100 - (TEMP_BAND[0] + ((t - lo) / span) * (TEMP_BAND[1] - TEMP_BAND[0])) };
+}
 
 /**
  * Share a day's sunshine hours out across its hours in proportion to how clear each is, no hour holding more than its
@@ -83,7 +94,7 @@ function peakAt(vs) {
 /** @param {DaySummary} d @param {Date} [now] */
 export function throughDay(d, now = new Date()) {
   const n = d.hours.length || 24;
-  const x = (/** @type {number} */ h) => ((h + 0.5) / n) * 100; // centre of hour h, % of the width
+  const x = (/** @type {number} */ h) => hourX(h, n);
   const max = Math.max(BAR_FLOOR, ...d.hours.map((h) => h.rain ?? 0));
   const height = (/** @type {number} */ v) => Math.max(4, (v / max) * RAIN_ROOM);
   const [rise, set] = daylight(d.date);
@@ -111,7 +122,7 @@ export function throughDay(d, now = new Date()) {
 
   const icons = [];
   for (let from = 0; from < n; from += STEP) {
-    icons.push(`<span style="left:${((from + STEP / 2) / n) * 100}%">${weatherIcon(hoursIcon(d.hours.slice(from, from + STEP), NIGHT(from)), 24)}</span>`);
+    icons.push(`<span style="left:${((from + STEP / 2) / n) * 100}%">${weatherIcon(hoursIcon(d.hours.slice(from, from + STEP), isNight(from)), 24)}</span>`);
   }
   const wet = peakAt(d.hours.map((h) => h.rain)), windy = peakAt(d.hours.map((h) => h.gust));
   const wetRain = wet >= 0 ? d.hours[wet].rain ?? 0 : 0;
@@ -127,11 +138,10 @@ export function throughDay(d, now = new Date()) {
     ? `<b class="hg" style="top:${gustPx(LIMITS.gustGale)}px;border-color:${gustColor(LIMITS.gustGale)}"><span style="color:${gustColor(LIMITS.gustGale)}">gale</span></b>` : "";
   // Temperature: a line on its own scale (the day's low to high) across the rain lane, in dark blue (temperature colours would clash with the sun and wind bars).
   const temps = d.hours.map((h) => h.temp);
-  const known = /** @type {number[]} */ (temps.filter((t) => t != null));
+  const scale = tempScale(d.hours);
   let tempLine = "";
-  if (known.length > 1) {
-    const lo = Math.min(...known), hi = Math.max(...known), span = Math.max(1, hi - lo);
-    const ty = (/** @type {number} */ t) => 100 - (TEMP_BAND[0] + ((t - lo) / span) * (TEMP_BAND[1] - TEMP_BAND[0]));
+  if (scale) {
+    const { lo, hi, y: ty } = scale;
     /** @type {string[][]} */
     const runs = [];
     /** @type {string[]} */
@@ -150,10 +160,11 @@ export function throughDay(d, now = new Date()) {
   const ticks = TICKS.filter((t) => at == null || Math.abs(t - at) > 3).map((t) => `<span${t === 24 ? ' class="end"' : ""} style="left:${(t / 24) * 100}%">${String(t).padStart(2, "0")}:00</span>`).join("")
     + (nowPct == null ? "" : `<span class="nw" style="left:${Math.min(92, Math.max(8, nowPct))}%">now</span>`);
 
-  return `<div class="ttd" aria-hidden="true">
+  // .cur and .dot mark the hour picked by touch (hourScrub.js); hidden until there is one.
+  return `<div class="ttd" role="slider" tabindex="0" aria-label="Hour by hour" aria-valuemin="0" aria-valuemax="${n - 1}" aria-valuenow="${Math.min(n - 1, Math.floor(at ?? 0))}" aria-valuetext="No hour picked">
       <div class="wxr">${icons.join("")}</div>
-      <div class="plot">${guides}${nowLine}
-        <div class="hb">${d.hours.map(skyBar).join("")}${tempLine}${rainPeak}</div>
+      <div class="plot">${guides}${nowLine}<b class="cur"></b>
+        <div class="hb">${d.hours.map(skyBar).join("")}${tempLine}${rainPeak}<b class="dot"></b></div>
         <div class="hb gb" style="height:${gustLane}px">${levels}${d.hours.map(gustBar).join("")}${gustPeak}<span class="gk">${lineIcon("wind", 13, "var(--soft)", 2)}<small>mph</small></span></div>
       </div>
       <div class="hx">${ticks}</div>
