@@ -8,11 +8,11 @@ import { makeForecast, DAYS } from "./fixtures.js";
 
 const days = summarise(makeForecast({ endAfterDay: { meteofrance: 4 }, without: { cape: ["metoffice"] } }));
 
-test("forecast view renders every day, with a coverage note on short days", () => {
+test("forecast view renders every day, with no model count on short days", () => {
   for (let i = 0; i < days.length; i++) {
     const html = forecastView(days, i);
     assert.ok(!html.includes("Today"));
-    assert.equal(html.includes("4 of 5 models"), i >= 4);
+    assert.ok(!html.includes(" of 5 models"));
   }
 });
 

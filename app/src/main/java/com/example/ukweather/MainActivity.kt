@@ -15,6 +15,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.window.OnBackInvokedDispatcher
 import androidx.webkit.WebViewAssetLoader
 
 class MainActivity : Activity() {
@@ -84,9 +85,25 @@ class MainActivity : Activity() {
             insets
         }
         setContentView(root)
+        // Android 16 no longer calls onBackPressed(); earlier versions still do.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { goBack() }
+        }
         val page = "https://${WebViewAssetLoader.DEFAULT_DOMAIN}/assets/index.html"
         web.loadUrl(if (BuildConfig.MOCK_DATA) "$page?mock" else page)
     }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() = goBack()
+
+    /** Back closes a panel open in the page (closeTop in main.js), and leaves the app when there is none. */
+    private fun goBack() {
+        if (!webAlive) return leave()
+        web.evaluateJavascript("window.closeTop?.()") { closed -> if (closed != "true") leave() }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun leave() = super.onBackPressed()
 
     override fun onPause() {
         if (webAlive) web.onPause()

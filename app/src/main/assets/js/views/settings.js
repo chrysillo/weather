@@ -23,7 +23,7 @@ export class SettingsPanel {
     this.onCitiesChanged = onCitiesChanged;
     this.forecastInfo = forecastInfo;
     this.refreshButton = /** @type {HTMLButtonElement} */ (byId("refresh"));
-    this.refreshButton.onclick = () => { this.panel.classList.remove("open"); onRefresh(); };
+    this.refreshButton.onclick = () => { this.close(); onRefresh(); };
     this.panel = byId("settings");
     this.list = byId("clist");
     this.input = /** @type {HTMLInputElement} */ (byId("newq"));
@@ -34,12 +34,14 @@ export class SettingsPanel {
     theme.checked = isLight();
     showState();
     theme.onchange = () => { setLight(theme.checked); showState(); onThemeChanged(); };
-    byId("close").onclick = () => this.panel.classList.remove("open");
+    byId("close").onclick = () => this.close();
     byId("add").onclick = () => this.add();
     this.input.onkeydown = (e) => { if (e.key === "Enter") this.add(); };
     this.list.onclick = (e) => this.onListClick(e);
   }
   open() { this.msg.textContent = ""; this.renderForecast(); this.renderList(); this.panel.classList.add("open"); }
+  close() { this.panel.classList.remove("open"); }
+  get isOpen() { return this.panel.classList.contains("open"); }
   /** When the shown forecast was fetched, and how many forecast requests the app has sent today. */
   renderForecast() {
     const { savedAt, usage, limits, blockedUntil, sample, service } = this.forecastInfo();

@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { dayEvents } from "../../main/assets/js/data/events.js";
-import { biggestDailyFall } from "../../main/assets/js/data/stats.js";
 import { makeForecast, setDaily, HOURS, DAYS } from "./fixtures.js";
 
 test("events count only the models that supplied the data", () => {
@@ -24,9 +23,4 @@ test("strong gusts are only listed when no model reaches gale", () => {
   const keys = dayEvents(f)[0].map((e) => e.key);
   assert.ok(keys.includes("gale"));
   assert.ok(!keys.includes("gust"));
-});
-
-test("a pressure drop on the first day is caught", () => {
-  const s = { ecmwf: HOURS.map((_, k) => 1015 - (k < 24 ? k * 0.6 : 14)) };
-  assert.ok((biggestDailyFall(s, HOURS, DAYS).ecmwf?.[0] ?? 0) >= 10);
 });

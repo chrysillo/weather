@@ -12,6 +12,8 @@ import { fillIcons } from "./ui/glyphs.js";
 import { timeStamp } from "./ui/format.js";
 import { Header } from "./views/header.js";
 import { SettingsPanel } from "./views/settings.js";
+import { attachHourScrub } from "./ui/components/hourScrub.js";
+import { eventDetail } from "./ui/components/eventDetail.js";
 import { forecastView } from "./views/forecast.js";
 import { modelsView } from "./views/models.js";
 /** @typedef {import("./types.js").Place} Place */
@@ -21,15 +23,17 @@ import { modelsView } from "./views/models.js";
 const main = byId("content");
 const modal = byId("models-modal");
 const modalBody = byId("models-body");
+const eventDialog = /** @type {HTMLDialogElement} */ (byId("event"));
 const cities = new CityStore();
+/** The warning whose detail is open, if any. @type {string|null} */ let openEvent = null;
 /** @type {DaySummary[]|null} */ let days = null;
 /** @type {Place|null} */ let current = null;
 /** What to show while there is no forecast: a loading skeleton, or why it failed (and whether trying again can help). */
 /** @type {{ kind: "loading" } | { kind: "error", text: string, retry: boolean } | null} */ let pending = null;
 /** Where the week strip was scrolled to, so a re-render (new day, tab and back) doesn't jump it back to the start. */
 let wkScroll = 0;
-/** Which day is selected, on the home screen and in the Models screen alike. */
-const ui = { day: 0 };
+/** Which day is selected, on the home screen and in the Models screen alike, and the hour picked on that day's chart, if any. */
+const ui = { day: 0, hour: /** @type {number|null} */ (null) };
 
 const header = new Header(cities, { onPick: show, onLocate: locate, onSettings: () => settings.open(), onModels: openModels });
 const settings = new SettingsPanel(cities, {
@@ -50,14 +54,29 @@ const settings = new SettingsPanel(cities, {
 function render() {
   const wk = main.querySelector(".wk");
   if (wk) wkScroll = wk.scrollLeft;
+  if (eventDialog.open && !drawEvent()) eventDialog.close();
   const modelsOpen = modal.classList.contains("open");
   modalBody.innerHTML = modelsOpen && days?.length ? modelsView(days, Math.min(ui.day, days.length - 1)) : "";
   if (!days) { main.innerHTML = pending?.kind === "loading" ? SKELETON : pending?.kind === "error" ? errorCard(pending.text, pending.retry) : ""; return; }
   if (!days.length) { main.innerHTML = `<p class="empty">This saved forecast has run out. Connect to update it.</p>`; return; }
   ui.day = Math.min(ui.day, days.length - 1);
   main.innerHTML = forecastView(days, ui.day);
+  attachHourScrub(main, days[ui.day], ui.hour, (h) => { ui.hour = h; });
   keepDayInView();
 }
+
+/** Fill the warning dialog from the current forecast; false if that warning is no longer forecast. */
+function drawEvent() {
+  const d = days?.[ui.day], e = d?.events.find((x) => x.key === openEvent);
+  if (!d || !e) return false;
+  eventDialog.innerHTML = eventDetail(d, e);
+  return true;
+}
+// A tap on the dialog element itself is a tap on the dimmed page around the panel. Escape closes it natively.
+eventDialog.addEventListener("click", (e) => {
+  const t = /** @type {HTMLElement} */ (e.target), r = eventDialog.getBoundingClientRect();
+  if (t.closest("[data-close]") || (t === eventDialog && e.clientY < r.top)) eventDialog.close();
+});
 
 /** Put the week strip back where it was, then nudge it just enough that the selected day is fully on screen. */
 function keepDayInView() {
@@ -84,15 +103,29 @@ function closeModels() { modal.classList.remove("open"); modalBody.innerHTML = "
 byId("models-close").onclick = closeModels;
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && modal.classList.contains("open")) closeModels(); });
 
+/** The system Back button, called by MainActivity: close whatever is open over the home screen; false when there is nothing to close. */
+function closeTop() {
+  if (eventDialog.open) eventDialog.close();
+  else if (settings.isOpen) settings.close();
+  else if (modal.classList.contains("open")) closeModels();
+  else return false;
+  return true;
+}
+Object.assign(window, { closeTop });
+
 /** Day picks work the same on the home screen and in the Models screen. @param {MouseEvent} e */
 function onPageClick(e) {
   const t = /** @type {HTMLElement} */ (e.target);
   const day = /** @type {HTMLElement|null} */ (t.closest("[data-day]"));
-  if (day) { ui.day = Number(day.dataset.day); render(); return; }
+  if (day) { ui.day = Number(day.dataset.day); ui.hour = null; render(); return; }
+  const chip = /** @type {HTMLElement|null} */ (t.closest("[data-event]"));
+  if (chip) { openEvent = chip.dataset.event ?? null; if (drawEvent()) eventDialog.showModal(); return; }
   if (t.closest("[data-retry]")) { if (current) show(current, true); }
 }
 main.addEventListener("click", onPageClick);
 modalBody.addEventListener("click", onPageClick);
+// Back in the app after a while: "now" has moved on.
+document.addEventListener("visibilitychange", () => { if (!document.hidden && days) render(); });
 
 /** @param {Forecast|null|undefined} f */
 const use = (f) => { days = f ? fromToday(summarise(f), localDate(new Date())) : null; };
@@ -100,7 +133,7 @@ const use = (f) => { days = f ? fromToday(summarise(f), localDate(new Date())) :
 /** Show the saved forecast at once, then fetch a new one if it's the first time today (or the user asked) and we're not backing off.
  * @param {Place} place @param {boolean} [force] */
 async function show(place, force = false) {
-  if (current !== place) { ui.day = 0; wkScroll = 0; }
+  if (current !== place) { ui.day = 0; ui.hour = null; wkScroll = 0; }
   current = place;
   header.render(place);
   // Sample data never touches the saved forecasts, so a release build installed over a debug one starts clean.

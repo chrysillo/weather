@@ -27,7 +27,6 @@ const LINE = {
   calendar: `<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>`,
   chart: `<path d="M4 19h16"/><path d="M7 16V10M12 16V6M17 16v-4"/>`,
   models: `<circle cx="7" cy="8" r="2"/><circle cx="17" cy="7" r="2"/><circle cx="12" cy="13" r="2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="16" r="2"/>`,
-  gauge: `<path d="M4.5 16a7.5 7.5 0 1 1 15 0"/><path d="M12 16l3.5-4.5"/>`,
   close: `<path d="M6 6l12 12M18 6L6 18"/>`,
 };
 /** Interface line icon. @param {keyof typeof LINE} name */
@@ -71,7 +70,6 @@ export const EVENTS = {
   thunder: { label: "Thunder", order: 1, icon: () => `<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">${bolt()}</svg>` },
   rain: { label: "Heavy rain", order: 2, icon: () => weatherIcon("rainHeavy", 16) },
   snow: { label: "Snow", order: 3, icon: () => weatherIcon("snowLight", 16) },
-  storm: { label: "Pressure drop", order: 4, icon: () => lineIcon("gauge", 15, "var(--warn)", 2) },
   gust: { label: "Strong gusts", order: 5, icon: () => lineIcon("wind", 15, "var(--g1)", 2.1) },
   fog: { label: "Fog", order: 6, icon: () => weatherIcon("fog", 16) },
   frost: { label: "Frost", order: 7, icon: () => lineIcon("flake", 14, "var(--frost)", 2) },
@@ -80,8 +78,8 @@ export const EVENTS = {
 /** Most of the models that could judge it predict it. @param {DayEvent} e */
 export const isAgreedEvent = (e) => e.models.length >= majorityOf(e.of);
 
-/** @param {DayEvent} e */
-const eventChip = (e) => `<span class="ev hi">${EVENTS[e.key].icon()}${EVENTS[e.key].label}</span>`;
+/** Opens the detail behind the warning (components/eventDetail.js); main.js handles data-event. @param {DayEvent} e */
+const eventChip = (e) => `<button type="button" class="ev hi" data-event="${e.key}" aria-haspopup="dialog">${EVENTS[e.key].icon()}${EVENTS[e.key].label}${lineIcon("right", 12, "currentColor", 2.2)}</button>`;
 /** The day's events that most models agree on, most important first; empty when there are none.
  * Calls only some models make are on the Models tab. @param {DayEvent[]} events */
 export function eventChips(events) {

@@ -21,7 +21,7 @@ One home screen. The header holds the place, location, Models and settings butto
 
 | Screen | Contents |
 |---|---|
-| Home | Week columns (tap a day), selected-day date and events, through the day, the week's range lanes for temperature, rain, snow, gusts, cloud and sunshine, week in numbers. Only events most models agree on; single-model calls are on Models |
+| Home | Week columns (tap a day), the selected day on a toned sheet (events, a readout, through the day), then the week's range lanes for temperature, rain, snow, gusts, cloud and sunshine, week in numbers. Only events most models agree on; single-model calls are on Models |
 | Models | Each model's lanes for the week, each model's line per measure with agreement strips, weather type by model, weather events by model, who differs (rain, gusts, high, low) |
 
 ## Data
@@ -29,7 +29,7 @@ One home screen. The header holds the place, location, Models and settings butto
 One Open-Meteo request per place: 7 days, `Europe/London`, five models (Met Office, ECMWF, GFS, ICON, Météo-France), default units (°C, km/h, mm, cm).
 
 - **Daily:** max/min temperature, precipitation, snowfall, strongest gust, weather code, sunshine (converted to hours).
-- **Hourly:** precipitation, cloud cover, gusts, snowfall and weather code (through-the-day icons), plus pressure, CAPE and visibility (warnings only; visibility converted to km).
+- **Hourly:** precipitation, cloud cover, gusts, snowfall and weather code (through-the-day icons), plus CAPE and visibility (warnings only; visibility converted to km).
 
 Models don't all cover every day or every variable. Missing values stay missing all the way to the screen:
 
@@ -64,8 +64,11 @@ Everything is under `app/src/main/assets/js/`, ES modules with `// @ts-check` an
 | `weatherIcons.js` | SVG weather icons (drizzle, light/moderate/heavy rain, showers, thunder, snow, sleet, fog, sky, no data). It also picks the icon for a day, a run of hours or one model's code |
 | `glyphs.js` | Interface icons (also fills the `data-icon` placeholders in `index.html`), gust chips, coverage note, event chips, model legend |
 | `components/weekColumns.js` | The week bar |
-| `components/dayPanel.js` | Selected-day panel: icon, high/low, events |
+| `components/dayPanel.js` | Selected-day events |
 | `components/throughDay.js` | One chart of the day: icons every 3 hours; rain bars (wet hours) and sun bars (the day's sunshine shared out over dry daylight hours by cloud cover) up, gust bars down from one baseline; peaks labelled, hours as the x axis |
+| `components/hourReadout.js` | The line of numbers above that chart: the picked hour, else now (today) or the date, sunshine and cloud (other days). Hourly model averages only; there is no hourly sunshine, so an hour shows cloud |
+| `components/hourScrub.js` | Picking an hour: drag, tap or arrow keys; close button, Escape or a second tap lets go. Vertical swipes still scroll the page |
+| `components/eventDetail.js` | What is behind a warning chip, in a panel at the foot of the screen: the level that sets it off, how many models reach it, each model's figure and the hour it peaks |
 | `components/laneChart.js` | Stacked SVG lanes on one day axis (`weekLanes`), and per-model `smallMultiple` charts |
 | `components/numGrid.js` | Numbers grid: `valueGrid` (week values) and `diffGrid` (each model against the average) |
 | `components/modelTypeGrid.js` | Weather type for each model and day |
@@ -124,7 +127,7 @@ Open-Meteo is free and rate limited, and one multi-model forecast request counts
 
 ## Android
 
-- **Activity:** a single `MainActivity`. It serves assets from `https://appassets.androidplatform.net/assets/` through `WebViewAssetLoader`.
+- **Activity:** a single `MainActivity`. It serves assets from `https://appassets.androidplatform.net/assets/` through `WebViewAssetLoader`. Back closes an open warning, Settings or Models panel first (`closeTop` in `main.js`), then leaves the app.
 - **Navigation:** links off that host open in the browser.
 - **Configuration and renderer:** rotating keeps the page (`configChanges`). If the WebView renderer is killed, the activity rebuilds itself and reloads from the saved forecast.
 - **Access and policy:** file and content access are off, and `index.html` sets a Content-Security-Policy that only allows connections to Open-Meteo.
