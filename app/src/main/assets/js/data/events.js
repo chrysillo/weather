@@ -1,6 +1,6 @@
 // @ts-check
 import { LIMITS, MODELS } from "../config/constants.js";
-import { isThunderCode } from "./codes.js";
+import { isThunderCode, majorityOf } from "./codes.js";
 import { hourlyToDaily } from "./stats.js";
 /** @typedef {import("../types.js").Forecast} Forecast */
 /** @typedef {import("../types.js").ModelSeries} ModelSeries */
@@ -30,7 +30,8 @@ function peakHour(a, hours, day, end) {
 }
 
 /** Notable weather for each day, with the models that predict it and how many models could have
- * (a model that doesn't supply visibility can't vote for fog). Strong gusts are only listed when no model reaches gale.
+ * (a model that doesn't supply visibility can't vote for fog). Strong gusts give way to gale only when
+ * most models reach gale; otherwise both are listed, so a gale only one or two models see doesn't hide gusts the rest agree on.
  * @param {Forecast} f @returns {DayEvent[][]} */
 export function dayEvents(f) {
   const { days, hours, daily, hourly } = f;
@@ -53,7 +54,7 @@ export function dayEvents(f) {
     const thunder = union(coded, modelsWhere(cape, i, (v) => v >= LIMITS.thunderCape));
     if (thunder.length) out.push({ key: "thunder", models: thunder, of: union(modelsWith(daily.weatherCode, i), modelsWith(cape, i)).length, evidence: evidence(cape, hourly.cape, "high", thunder, coded) });
     add("gale", daily.gusts, (v) => v >= LIMITS.gustGale, hourly.gusts);
-    if (!out.some((e) => e.key === "gale")) add("gust", daily.gusts, (v) => v >= LIMITS.gustStrong, hourly.gusts);
+    if (!out.some((e) => e.key === "gale" && e.models.length >= majorityOf(e.of))) add("gust", daily.gusts, (v) => v >= LIMITS.gustStrong, hourly.gusts);
     add("rain", daily.rain, (v) => v >= LIMITS.heavyRain, hourly.rain);
     add("snow", daily.snow, (v) => v >= LIMITS.snow, hourly.snow);
     add("frost", daily.tempMin, (v) => v <= LIMITS.frost, hourly.temp, "low");

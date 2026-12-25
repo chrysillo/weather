@@ -17,7 +17,7 @@ import { esc } from "../dom.js";
  * @type {Record<EventKey, { measure: string, unit: string, dp: number, limit: number, rule: string, when: string, pass: (v: number) => boolean, cap?: number }>} */
 export const DETAIL = {
   gale: { measure: "Strongest gust", unit: "mph", dp: 0, limit: LIMITS.gustGale, rule: `Gusts of ${LIMITS.gustGale} mph or more`, when: "peak", pass: (v) => v >= LIMITS.gustGale },
-  gust: { measure: "Strongest gust", unit: "mph", dp: 0, limit: LIMITS.gustStrong, rule: `Gusts of ${LIMITS.gustStrong} to ${LIMITS.gustGale} mph`, when: "peak", pass: (v) => v >= LIMITS.gustStrong },
+  gust: { measure: "Strongest gust", unit: "mph", dp: 0, limit: LIMITS.gustStrong, rule: `Gusts of ${LIMITS.gustStrong} mph or more`, when: "peak", pass: (v) => v >= LIMITS.gustStrong },
   rain: { measure: "Rain in the day", unit: "mm", dp: 1, limit: LIMITS.heavyRain, rule: `${LIMITS.heavyRain} mm of rain or more in the day`, when: "wettest", pass: (v) => v >= LIMITS.heavyRain },
   snow: { measure: "Snow in the day", unit: "cm", dp: 1, limit: LIMITS.snow, rule: `${LIMITS.snow} cm of snow or more in the day`, when: "heaviest", pass: (v) => v >= LIMITS.snow },
   frost: { measure: "Lowest temperature", unit: "°C", dp: 0, limit: LIMITS.frost, rule: `${LIMITS.frost} °C or lower`, when: "coldest", pass: (v) => v <= LIMITS.frost },
