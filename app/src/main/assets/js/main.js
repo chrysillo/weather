@@ -103,6 +103,16 @@ function closeModels() { modal.classList.remove("open"); modalBody.innerHTML = "
 byId("models-close").onclick = closeModels;
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && modal.classList.contains("open")) closeModels(); });
 
+/** The system Back button, called by MainActivity: close whatever is open over the home screen; false when there is nothing to close. */
+function closeTop() {
+  if (eventDialog.open) eventDialog.close();
+  else if (settings.isOpen) settings.close();
+  else if (modal.classList.contains("open")) closeModels();
+  else return false;
+  return true;
+}
+Object.assign(window, { closeTop });
+
 /** Day picks work the same on the home screen and in the Models screen. @param {MouseEvent} e */
 function onPageClick(e) {
   const t = /** @type {HTMLElement} */ (e.target);

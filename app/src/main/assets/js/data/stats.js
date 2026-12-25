@@ -102,19 +102,3 @@ export function dailyMeanBetween(s, hours, days, from, to) {
   }
   return out;
 }
-
-/** Largest fall over up to 24 hours per day for each model. The first day only has the hours since the forecast starts.
- * @param {ModelSeries} s @param {string[]} hours @param {string[]} days */
-export function biggestDailyFall(s, hours, days) {
-  /** @type {ModelSeries} */
-  const out = {};
-  for (const [m, a] of Object.entries(s)) {
-    const d = days.map(() => /** @type {number|null} */ (null));
-    a?.forEach((v, k) => {
-      const prev = k > 0 ? a[Math.max(0, k - 24)] : null, i = days.indexOf(hours[k].slice(0, 10));
-      if (v != null && prev != null && i >= 0) d[i] = Math.max(d[i] ?? 0, prev - v);
-    });
-    out[/** @type {ModelId} */ (m)] = d;
-  }
-  return out;
-}

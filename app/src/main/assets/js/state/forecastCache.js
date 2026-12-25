@@ -11,7 +11,7 @@ import { placeKey } from "./cities.js";
 
 /** Every measure the screens read; an entry missing one is treated as unusable. */
 const DAILY_KEYS = ["tempMax", "tempMin", "rain", "snow", "gusts", "weatherCode", "sunshine"];
-const HOURLY_KEYS = ["rain", "cloud", "gusts", "pressure", "cape", "visibility", "snow", "weatherCode"];
+const HOURLY_KEYS = ["rain", "cloud", "gusts", "cape", "visibility", "snow", "weatherCode"];
 /** Saved forecasts for places that aren't saved cities (removed cities, past "My location" spots) are kept this long. */
 const STRAY_MAX_AGE = 24 * 60 * 60 * 1000;
 

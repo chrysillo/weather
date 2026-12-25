@@ -60,7 +60,6 @@ export const LIMITS = {
   fogVisibility: 1, // km
   thunderCape: 800, // J/kg
   thunderCode: 95, // WMO weather code
-  pressureFall: 10, // hPa in 24h
   rainLight: 0.1, // mm in an hour or part of the day: anything less counts as dry
   rateModerate: 0.5, // mm/h
   rateHeavy: 4, // mm/h

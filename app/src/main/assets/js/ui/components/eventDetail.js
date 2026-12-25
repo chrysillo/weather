@@ -21,8 +21,7 @@ export const DETAIL = {
   rain: { measure: "Rain in the day", unit: "mm", dp: 1, limit: LIMITS.heavyRain, rule: `${LIMITS.heavyRain} mm of rain or more in the day`, when: "wettest", pass: (v) => v >= LIMITS.heavyRain },
   snow: { measure: "Snow in the day", unit: "cm", dp: 1, limit: LIMITS.snow, rule: `${LIMITS.snow} cm of snow or more in the day`, when: "heaviest", pass: (v) => v >= LIMITS.snow },
   frost: { measure: "Lowest temperature", unit: "°C", dp: 0, limit: LIMITS.frost, rule: `${LIMITS.frost} °C or lower`, when: "coldest", pass: (v) => v <= LIMITS.frost },
-  fog: { measure: "Lowest visibility", unit: "km", dp: 1, limit: LIMITS.fogVisibility, rule: `Visibility under ${LIMITS.fogVisibility} km`, when: "from", pass: (v) => v < LIMITS.fogVisibility, cap: LIMITS.fogVisibility * 5 },
-  storm: { measure: "Fall in pressure", unit: "hPa", dp: 0, limit: LIMITS.pressureFall, rule: `Pressure falling ${LIMITS.pressureFall} hPa or more within 24 hours`, when: "by", pass: (v) => v >= LIMITS.pressureFall },
+  fog: { measure: "Lowest visibility", unit: "km", dp: 1, limit: LIMITS.fogVisibility, rule: `Visibility under ${LIMITS.fogVisibility} km`, when: "lowest", pass: (v) => v < LIMITS.fogVisibility, cap: LIMITS.fogVisibility * 5 },
   thunder: { measure: "Storm energy (CAPE)", unit: "J/kg", dp: 0, limit: LIMITS.thunderCape, rule: `Thunderstorms forecast, or storm energy of ${LIMITS.thunderCape} J/kg or more`, when: "peak", pass: (v) => v >= LIMITS.thunderCape },
 };
 
@@ -46,7 +45,8 @@ export function eventDetail(d, e) {
     const m = MODELS.find((q) => q.id === v.model);
     if (!m) return "";
     const name = `<span class="m">${esc(m.name)}</span>`;
-    if (v.value == null && !v.coded) return `${name}<span class="none">${v.hit ? "" : "no data"}</span>`;
+    // A model without storm energy still has a say on thunder through its weather code.
+    if (v.value == null && !v.coded) return `${name}<span class="none">${e.key === "thunder" && d.code[v.model] != null ? "no storms forecast" : "no data"}</span>`;
     const dot = v.value == null ? "" : `<i class="${v.hit ? "hit" : ""}" style="left:${x(v.value)}%;--c:${m.color}"></i>`;
     return `${name}<span class="tr"><b style="left:${x(o.limit)}%"></b>${dot}</span>
       <span class="n${v.hit ? " hit" : ""}">${v.coded ? `<svg width="13" height="13" viewBox="0 0 24 24" role="img" aria-label="Thunderstorms forecast">${bolt()}</svg>` : ""}${v.value == null ? "" : figure(e.key, v.value)}</span>

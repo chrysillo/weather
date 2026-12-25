@@ -24,9 +24,8 @@ test("evidence gives every model's figure, the hour it peaks and whether it coun
 
 test("the panel's test for each figure agrees with the event's own count", () => {
   const f = makeForecast({ daily: { gusts: 50, rain: 20, snow: 1, tempMin: -2 }, hourly: { visibility: 0.3, cape: 900 } });
-  for (const [k, id] of Object.keys(f.hourly.pressure).entries()) f.hourly.pressure[id] = f.hourly.pressure[id].map((_, h) => 1020 - (h < 24 ? h * 0.3 * (k + 1) : 0));
   const seen = summarise(f)[0].events;
-  assert.deepEqual(new Set(seen.map((e) => e.key)), new Set(["gale", "rain", "snow", "frost", "fog", "thunder", "storm"]));
+  assert.deepEqual(new Set(seen.map((e) => e.key)), new Set(["gale", "rain", "snow", "frost", "fog", "thunder"]));
   for (const e of seen) for (const v of e.evidence) assert.equal(DETAIL[e.key].pass(v.value), v.hit, `${e.key} ${v.model}`);
 });
 
@@ -36,6 +35,13 @@ test("a storm code counts whatever the storm energy says", () => {
   assert.ok(e.evidence.every((v) => v.coded && v.hit));
   const html = eventDetail(d, e);
   assert.ok(html.includes("5 of 5 models") && !html.includes("no data"));
+});
+
+test("a model with a weather code but no storm energy counts as not forecasting storms, not as missing", () => {
+  const f = makeForecast({ hourly: { cape: 900 }, without: { cape: ["metoffice"] } });
+  const { d, e } = event(f, "thunder");
+  const html = eventDetail(d, e);
+  assert.ok(html.includes("4 of 5 models") && html.includes("no storms forecast") && !html.includes("no data"));
 });
 
 test("a figure never rounds across the warning level", () => {

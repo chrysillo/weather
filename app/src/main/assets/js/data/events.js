@@ -1,7 +1,7 @@
 // @ts-check
 import { LIMITS, MODELS } from "../config/constants.js";
 import { isThunderCode } from "./codes.js";
-import { hourlyToDaily, biggestDailyFall } from "./stats.js";
+import { hourlyToDaily } from "./stats.js";
 /** @typedef {import("../types.js").Forecast} Forecast */
 /** @typedef {import("../types.js").ModelSeries} ModelSeries */
 /** @typedef {import("../types.js").ModelId} ModelId */
@@ -36,10 +36,6 @@ export function dayEvents(f) {
   const { days, hours, daily, hourly } = f;
   const cape = hourlyToDaily(hourly.cape, hours, days, Math.max);
   const visibility = hourlyToDaily(hourly.visibility, hours, days, Math.min);
-  const pressureFall = biggestDailyFall(hourly.pressure, hours, days);
-  // Each hour's fall over the 24 before it, as biggestDailyFall measures it, to find when the fall is done.
-  const falls = /** @type {ModelSeries} */ (Object.fromEntries(Object.entries(hourly.pressure).map(([m, a]) => [m,
-    a?.map((v, k) => { const was = k > 0 ? a[Math.max(0, k - 24)] : null; return v == null || was == null ? null : was - v; })])));
   return days.map((day, i) => {
     /** @param {ModelSeries} s the day's figures @param {ModelSeries|undefined} by hourly series that dates them @param {"high"|"low"} end
      * @param {ModelId[]} models that count @param {ModelId[]} [coded] */
@@ -62,7 +58,6 @@ export function dayEvents(f) {
     add("snow", daily.snow, (v) => v >= LIMITS.snow, hourly.snow);
     add("frost", daily.tempMin, (v) => v <= LIMITS.frost, hourly.temp, "low");
     add("fog", visibility, (v) => v < LIMITS.fogVisibility, hourly.visibility, "low");
-    add("storm", pressureFall, (v) => v >= LIMITS.pressureFall, falls);
     return out;
   });
 }

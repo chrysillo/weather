@@ -29,7 +29,7 @@ One home screen. The header holds the place, location, Models and settings butto
 One Open-Meteo request per place: 7 days, `Europe/London`, five models (Met Office, ECMWF, GFS, ICON, Météo-France), default units (°C, km/h, mm, cm).
 
 - **Daily:** max/min temperature, precipitation, snowfall, strongest gust, weather code, sunshine (converted to hours).
-- **Hourly:** precipitation, cloud cover, gusts, snowfall and weather code (through-the-day icons), plus pressure, CAPE and visibility (warnings only; visibility converted to km).
+- **Hourly:** precipitation, cloud cover, gusts, snowfall and weather code (through-the-day icons), plus CAPE and visibility (warnings only; visibility converted to km).
 
 Models don't all cover every day or every variable. Missing values stay missing all the way to the screen:
 
@@ -127,7 +127,7 @@ Open-Meteo is free and rate limited, and one multi-model forecast request counts
 
 ## Android
 
-- **Activity:** a single `MainActivity`. It serves assets from `https://appassets.androidplatform.net/assets/` through `WebViewAssetLoader`.
+- **Activity:** a single `MainActivity`. It serves assets from `https://appassets.androidplatform.net/assets/` through `WebViewAssetLoader`. Back closes an open warning, Settings or Models panel first (`closeTop` in `main.js`), then leaves the app.
 - **Navigation:** links off that host open in the browser.
 - **Configuration and renderer:** rotating keeps the page (`configChanges`). If the WebView renderer is killed, the activity rebuilds itself and reloads from the saved forecast.
 - **Access and policy:** file and content access are off, and `index.html` sets a Content-Security-Policy that only allows connections to Open-Meteo.

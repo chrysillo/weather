@@ -6,7 +6,7 @@
 /** @typedef {{ id: ModelId, name: string, short: string, color: string }} Model */
 
 /** @typedef {"tempMax"|"tempMin"|"rain"|"snow"|"gusts"|"weatherCode"|"sunshine"} DailyKey */
-/** @typedef {"temp"|"rain"|"cloud"|"gusts"|"pressure"|"cape"|"visibility"|"snow"|"weatherCode"} HourlyKey */
+/** @typedef {"temp"|"rain"|"cloud"|"gusts"|"cape"|"visibility"|"snow"|"weatherCode"} HourlyKey */
 
 /** Values per model; only models that returned data are present. @typedef {Partial<Record<ModelId, (number|null)[]>>} ModelSeries */
 
@@ -23,7 +23,7 @@
 /** One daily measure across models: average, lowest, highest, each model, and the model furthest from the average.
  * @typedef {{ avg: number|null, min: number|null, max: number|null, models: Partial<Record<ModelId, number|null>>, outlier: ModelId|null }} Stat */
 
-/** @typedef {"thunder"|"gale"|"gust"|"rain"|"snow"|"frost"|"fog"|"storm"} EventKey */
+/** @typedef {"thunder"|"gale"|"gust"|"rain"|"snow"|"frost"|"fog"} EventKey */
 /** Notable weather on a day, the models that predict it, and how many models supplied the data to judge it.
  * "evidence" has every compared model's own figure behind that call.
  * @typedef {{ key: EventKey, models: ModelId[], of: number, evidence: Evidence[] }} DayEvent */

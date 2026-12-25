@@ -87,7 +87,7 @@ button.ev:focus-visible{outline:2px solid var(--r2);outline-offset:2px}
 .col .rn{font-weight:600;font-size:13px}
 .col .rn small{font-weight:500;font-size:10.5px}
 .col .gch{height:20px;min-width:30px;border-radius:3px;font-size:12px;padding:0 5px;margin-top:1px}
-.col .flag{position:absolute;top:6px;right:5px;line-height:0}
+.col .flag{position:absolute;top:26px;right:5px;line-height:0} /* beside the weather icon: the date fills the line above */
 
 /* selected day: one toned sheet, edge to edge, running down from the chosen column and closed by an ink rule. Inside it the
    wash is the ground, so marks that knock out the page or sit just off it shift one step. */
