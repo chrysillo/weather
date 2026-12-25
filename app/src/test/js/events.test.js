@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { dayEvents } from "../../main/assets/js/data/events.js";
+import { eventChips } from "../../main/assets/js/ui/glyphs.js";
 import { makeForecast, setDaily, HOURS, DAYS } from "./fixtures.js";
 
 test("events count only the models that supplied the data", () => {
@@ -18,9 +19,13 @@ test("a model missing a day isn't counted against an event", () => {
   assert.equal(gale?.of, 4);
 });
 
-test("strong gusts are only listed when no model reaches gale", () => {
-  const f = setDaily(makeForecast({ daily: { gusts: 60 } }), "gusts", "gfs", 0, 80);
-  const keys = dayEvents(f)[0].map((e) => e.key);
-  assert.ok(keys.includes("gale"));
-  assert.ok(!keys.includes("gust"));
+test("strong gusts give way to gale only when most models reach gale", () => {
+  const f = makeForecast({ daily: { gusts: 40 } });
+  const wind = () => dayEvents(f)[0].filter((e) => e.key === "gale" || e.key === "gust").map((e) => [e.key, e.models.length]);
+  assert.deepEqual(wind(), [["gust", 5]]);
+  setDaily(f, "gusts", "gfs", 0, 50); setDaily(f, "gusts", "icon", 0, 50);
+  assert.deepEqual(wind(), [["gale", 2], ["gust", 5]]);
+  assert.deepEqual(eventChips(dayEvents(f)[0]).match(/data-event="\w+"/g), ['data-event="gust"']);
+  setDaily(f, "gusts", "ecmwf", 0, 50);
+  assert.deepEqual(wind(), [["gale", 3]]);
 });
